@@ -87,6 +87,8 @@
     const S = "https:" + "//";
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
+    const CACHE_TTL = 6 * 60 * 60 * 1000;
+
     const H_SCHOLAR = ["scholar", "google", "com"].join(".");
     const H_ORCID = ["orcid", "org"].join(".");
     const H_PUB_ORCID = ["pub", "orcid", "org"].join(".");
@@ -117,7 +119,7 @@
       ["GitHub", S + H_GH + "/" + GH_USER],
       ["LinkedIn", S + H_LI + "/in/farid-morsidi-372083141"],
       ["Zenodo", S + H_ZEN + "/search?q=creators.orcid:" + ORCID_ID]
-    ].forEach(p => nav.appendChild(lnk(p[0], p[1])));
+    ].forEach(function(p) { nav.appendChild(lnk(p[0], p[1])); });
 
     const expList = document.getElementById("exp-list");
     [
@@ -125,7 +127,7 @@
       ["Research Assistant", "Jul 2018 – Feb 2019", "Computing Department, University of Nottingham Malaysia · Advisors: Dr. Wang Shir Li, Dr. Neoh Siew Chin, Dr. Bahbibi Rahmatullah", "Gene Discriminant Algorithm for Cancer Classification based on DNA Microarray: Formulated a swarm-intelligence framework and developed a CNN-based prototype for gene-level cancer cell classification (Python, Java)."],
       ["Graduate Research Assistant", "May 2015 – Nov 2016", "Faculty of Art, Computing & Creative Industry, UPSI · Advisors: Dr. Suliana Sulaiman, Dr. Sulaiman Sarkawi, Pn. Rohaizah Abdul Wahid", "Named Entity Recognition for Malay Proper Nouns: Developed classification techniques using newspaper gold data and built a web portal for live-feed Malay NER (Python, Java)."],
       ["Research Assistant", "Nov 2014 – Mar 2015", "Faculty of Art, Computing & Creative Industry, UPSI · Advisor: Dr. Azniah Ismail", "Harvesting the Web — Building Bilingual Comparable Text Corpora: Developed a PHP/jQuery web application to vectorise and evaluate Malay–English bilingual text corpora from news articles."]
-    ].forEach(e => {
+    ].forEach(function(e) {
       const c = el("div", "item");
       const h = el("div", "item-header");
       h.appendChild(el("span", "item-title", e[0]));
@@ -146,7 +148,7 @@
       ["rainfallPredictionONNX", "Java / ONNX · JavaFX LSTM-based rainfall forecasting application (JAEDS 2025).", "10.5281/zenodo.22911984"],
       ["LSTMmodelgenerator", "Python · Regression training pipeline on CSV datasets with ONNX export.", "10.5281/zenodo.22911518"],
       ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Two-stage GATv2 graph encoder & weighted-polling classifier.", ""]
-    ].forEach(r => {
+    ].forEach(function(r) {
       const c = el("div", "item");
       c.appendChild(el("span", "item-title", r[0]));
       const m = el("div", "item-meta", r[1]);
@@ -164,49 +166,78 @@
 ["Morsidi, F. (2026). Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search.", "JTEC, 18(1), 35–44 · Scopus / WoS ESCI", "10.54554/jtec.2026.18.01.005"],
 ["Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.", "Applications of Modelling and Simulation, 10, 50–63 · Scopus", ""],
 ["Morsidi, F., & Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.", "APJITM, 12(2), 240–257 · Scopus", "10.17576/apjitm-2023-1202-05"]
-].forEach(p => {
+].forEach(function(p) {
 const c = el("div", "item");
 c.appendChild(el("span", "item-title", p[0]));
 c.appendChild(el("div", "item-meta", p[1]));
 if (p[2]) c.appendChild(lnk("View Paper (DOI) →", S + H_DOI + "/" + p[2]));
 pubList.appendChild(c);
 });
+function renderItems(box, items, linkText) {
+box.innerHTML = "";
+items.forEach(function(it) {
+const c = el("div", "item");
+c.appendChild(el("span", "item-title", it.title));
+c.appendChild(el("div", "item-meta", it.meta));
+if (it.url) c.appendChild(lnk(linkText, it.url));
+box.appendChild(c);
+});
+}
+async function fetchCached(key, url, opts, mapFn) {
+const raw = localStorage.getItem(key);
+if (raw) {
+const parsed = JSON.parse(raw);
+if (Date.now() - parsed.ts < CACHE_TTL) return parsed.items;
+}
+const ctrl = new AbortController();
+const timer = setTimeout(function() { ctrl.abort(); }, 5000);
+opts.signal = ctrl.signal;
+const res = await fetch(url, opts);
+clearTimeout(timer);
+const data = await res.json();
+const items = mapFn(data);
+localStorage.setItem(key, JSON.stringify({ ts: Date.now(), items: items }));
+return items;
+}
 async function loadFeeds() {
 const oBox = document.getElementById("orcid-list");
 try {
-const res = await fetch(S + H_PUB_ORCID + "/v3.0/" + ORCID_ID + "/works", { headers: { "Accept": "application/json" } });
-const data = await res.json();
-oBox.innerHTML = "";
-(data.group || []).forEach(g => {
+const items = await fetchCached(
+"orcid_cache_v1",
+S + H_PUB_ORCID + "/v3.0/" + ORCID_ID + "/works",
+{ headers: { "Accept": "application/json" } },
+function(data) {
+return (data.group || []).map(function(g) {
 const w = g["work-summary"][0];
 const title = (w.title && w.title.title && w.title.title.value) || "Untitled Work";
 const year = (w["publication-date"] && w["publication-date"].year && w["publication-date"].year.value) || "";
 const journal = (w["journal-title"] && w["journal-title"].value) || w.type || "";
-const doiObj = ((w["external-ids"] && w["external-ids"]["external-id"]) || []).find(e => e["external-id-type"] === "doi");
-const url = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : ((w.url && w.url.value) || "");
-const c = el("div", "item");
-c.appendChild(el("span", "item-title", title));
-c.appendChild(el("div", "item-meta", [journal, year].filter(Boolean).join(" · ")));
-if (url) c.appendChild(lnk("View Publication / DOI →", url));
-oBox.appendChild(c);
+const ext = (w["external-ids"] && w["external-ids"]["external-id"]) || [];
+const doi = ext.find(function(e) { return e["external-id-type"] === "doi"; });
+const url = doi ? (S + H_DOI + "/" + doi["external-id-value"]) : ((w.url && w.url.value) || "");
+return { title: title, meta: [journal, year].filter(Boolean).join(" · "), url: url };
 });
-} catch (e) { oBox.textContent = "Could not load ORCID feed."; }
+}
+);
+renderItems(oBox, items, "View Publication / DOI →");
+} catch (e) { oBox.textContent = "Could not load ORCID feed right now."; }
 const zBox = document.getElementById("zenodo-list");
 try {
-const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
-const data = await res.json();
-zBox.innerHTML = "";
-((data.hits && data.hits.hits) || []).forEach(h => {
+const items = await fetchCached(
+"zenodo_cache_v1",
+S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25",
+{},
+function(data) {
+return ((data.hits && data.hits.hits) || []).map(function(h) {
 const title = (h.metadata && h.metadata.title) || "Untitled Record";
 const date = (h.metadata && h.metadata.publication_date) || "";
 const type = (h.metadata && h.metadata.resource_type && h.metadata.resource_type.type) || "";
 const url = h.doi_url || (h.links && h.links.self_html) || "";
-const c = el("div", "item");
-c.appendChild(el("span", "item-title", title));
-c.appendChild(el("div", "item-meta", [type, date].filter(Boolean).join(" · ")));
-if (url) c.appendChild(lnk("View on Zenodo →", url));
-zBox.appendChild(c);
+return { title: title, meta: [type, date].filter(Boolean).join(" · "), url: url };
 });
-} catch (e) { zBox.textContent = "Could not load Zenodo feed."; }
+}
+);
+renderItems(zBox, items, "View on Zenodo →");
+} catch (e) { zBox.textContent = "Could not load Zenodo feed right now."; }
 }
 loadFeeds();
