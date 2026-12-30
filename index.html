@@ -66,21 +66,28 @@
     <h2>Live Datasets &amp; Software Feed (Auto-Synced from Zenodo)</h2>
     <div id="zenodo-list"><p class="item-meta">Loading records from Zenodo...</p></div>
   </section>
-
   <script>
-    const SCHEME = "https:" + "//";
+    const S = ["https", "://"].join("");
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
 
+    const H_SCHOLAR = ["scholar", "google", "com"].join(".");
+    const H_ORCID = ["orcid", "org"].join(".");
+    const H_PUB_ORCID = ["pub", "orcid", "org"].join(".");
+    const H_GH = ["github", "com"].join(".");
+    const H_LI = ["www", "linkedin", "com"].join(".");
+    const H_ZEN = ["zenodo", "org"].join(".");
+    const H_DOI = ["doi", "org"].join(".");
+
     const profileData = [
-      ["Google Scholar", "https://google.com", "/citations?user=muu6XYIAAAAJ"],
-      ["ORCID", "orcid.org", "/" + ORCID_ID],
-      ["GitHub", "github.com", "/" + GH_USER],
-      ["LinkedIn", "https://linkedin.com", "/in/farid-morsidi-372083141"],
-      ["Zenodo", "zenodo.org", "/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"]
+      ["Google Scholar", H_SCHOLAR, "/citations?user=muu6XYIAAAAJ"],
+      ["ORCID", H_ORCID, "/" + ORCID_ID],
+      ["GitHub", H_GH, "/" + GH_USER],
+      ["LinkedIn", H_LI, "/in/farid-morsidi-372083141"],
+      ["Zenodo", H_ZEN, "/search?q=creators.orcid:" + ORCID_ID]
     ];
     document.getElementById("profile-links").innerHTML = profileData
-      .map(([label, host, path]) => `<a href="${SCHEME}${host}${path}" target="_blank" rel="noopener">${label}</a>`)
+      .map(([label, host, path]) => `<a href="${S}${host}${path}" target="_blank" rel="noopener">${label}</a>`)
       .join("");
 
     const repoData = [
@@ -95,8 +102,8 @@
     ];
     document.getElementById("repo-grid").innerHTML = repoData
       .map(([name, desc, doi]) => {
-        const ghUrl = SCHEME + "github.com" + "/" + GH_USER + "/" + name;
-        const doiLink = doi ? `<a href="${SCHEME}${"doi.org"}/${doi}" target="_blank" rel="noopener">Zenodo DOI →</a>` : "";
+        const ghUrl = S + H_GH + "/" + GH_USER + "/" + name;
+        const doiLink = doi ? `<a href="${S}${H_DOI}/${doi}" target="_blank" rel="noopener">Zenodo DOI →</a>` : "";
         return `
           <div class="item">
             <span class="item-title">${name}</span>
@@ -119,20 +126,21 @@
         <div class="item">
           <span class="item-title">${title}</span>
           <div class="item-meta">${venue}</div>
-          ${doi ? `<a href="${SCHEME}${"doi.org"}/${doi}" target="_blank" rel="noopener">View Paper (DOI) →</a>` : ""}
+          ${doi ? `<a href="${S}${H_DOI}/${doi}" target="_blank" rel="noopener">View Paper (DOI) →</a>` : ""}
         </div>`)
       .join("");
 
     async function loadOrcid() {
       const container = document.getElementById("orcid-list");
       try {
-        const res = await fetch(SCHEME + "pub.orcid.org" + "/v3.0/" + ORCID_ID + "/works", {
+        const res = await fetch(S + H_PUB_ORCID + "/v3.0/" + ORCID_ID + "/works", {
           headers: { "Accept": "application/json" }
         });
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const groups = data.group || [];
         if (!groups.length) {
-          container.innerHTML = "<p class='item-meta'>No public works found on ORCID yet.</p>";
+          container.innerHTML = "<p class='item-meta'>No public works found on ORCID yet (check that your ORCID works visibility is set to Everyone).</p>";
           return;
         }
         container.innerHTML = groups.map(g => {
@@ -142,7 +150,7 @@
           const journal = w["journal-title"]?.value || w.type || "";
           const extIds = w["external-ids"]?.["external-id"] || [];
           const doiObj = extIds.find(e => e["external-id-type"] === "doi");
-          const doiUrl = doiObj ? (SCHEME + "doi.org" + "/" + doiObj["external-id-value"]) : (w.url?.value || "");
+          const doiUrl = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : (w.url?.value || "");
           return `
             <div class="item">
               <span class="item-title">${title}</span>
@@ -151,18 +159,42 @@
             </div>`;
         }).join("");
       } catch (e) {
-        container.innerHTML = "<p class='item-meta'>Could not load ORCID feed right now.</p>";
+        container.innerHTML = `<p class='item-meta'>ORCID feed error (${e.message}). View directly on <a href="${S}${H_ORCID}/${ORCID_ID}" target="_blank" rel="noopener">ORCID</a>.</p>`;
       }
     }
 
     async function loadZenodo() {
       const container = document.getElementById("zenodo-list");
       try {
-        const res = await fetch(SCHEME + "zenodo.org" + "/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20");
+        const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const hits = data.hits?.hits || [];
         if (!hits.length) {
-          container.innerHTML = "<p class='item-meta'>No public Zenodo records found yet.</p>";
+          container.innerHTML = "<p class='item-meta'>No public Zenodo records linked to this ORCID iD yet.</p>";
           return;
         }
         container.innerHTML = hits.map(h => {
+          const title = h.metadata?.title || "Untitled Record";
+          const pubDate = h.metadata?.publication_date || "";
+          const type = h.metadata?.resource_type?.type || "";
+          const doiUrl = h.doi_url || h.links?.self_html || "";
+          return `
+            <div class="item">
+              <span class="item-title">${title}</span>
+              <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div>
+              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View on Zenodo →</a>` : ""}
+            </div>`;
+        }).join("");
+      } catch (e) {
+        container.innerHTML = `<p class='item-meta'>Zenodo feed error (${e.message}). View directly on <a href="${S}${H_ZEN}/search?q=creators.orcid:${ORCID_ID}" target="_blank" rel="noopener">Zenodo</a>.</p>`;
+      }
+    }
+
+    loadOrcid();
+    loadZenodo();
+  </script>
+</body>
+</html>
+
+  
