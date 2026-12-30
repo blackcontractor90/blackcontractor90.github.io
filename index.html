@@ -10,13 +10,14 @@
     header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
     h1 { margin: 0 0 0.25rem; font-size: 2rem; }
     .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1rem; }
-    .links a { display: inline-block; margin-right: 1rem; color: var(--accent); text-decoration: none; font-weight: 500; }
+    .links a { display: inline-block; margin-right: 1.1rem; color: var(--accent); text-decoration: none; font-weight: 500; }
     .links a:hover { text-decoration: underline; }
     h2 { font-size: 1.3rem; margin-top: 2.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
     .item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; }
     .item-title { font-weight: 600; display: block; margin-bottom: 0.25rem; }
     .item-meta { font-size: 0.9rem; color: var(--muted); }
     .item a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    .item a:hover { text-decoration: underline; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
   </style>
 </head>
@@ -54,13 +55,14 @@
     const GH_USER = "blackcontractor90";
 
     const links = [
-      ["ORCID", "https://" + "orcid.org/" + ORCID_ID],
-      ["GitHub", "https://" + "https://github.com" + GH_USER],
-      ["LinkedIn", "https://" + "https://linkedin.com"],
-      ["Zenodo", "https://" + "zenodo.org/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"]
+      ["ORCID", `https://orcid.org{ORCID_ID}`],
+      ["GitHub", `https://github.com{GH_USER}`],
+      ["LinkedIn", "https://linkedin.com"],
+      ["Zenodo", `https://zenodo.org{ORCID_ID}%22`],
+      ["ResearchGate", "https://researchgate.net"]
     ];
     document.getElementById("profile-links").innerHTML = links
-      .map(([label, href]) => `<a href="${href}" target="_blank">${label}</a>`)
+      .map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
       .join("");
 
     const repos = [
@@ -72,7 +74,7 @@
     document.getElementById("repo-grid").innerHTML = repos
       .map(([name, desc]) => `
         <div class="item">
-          <a class="item-title" href="https://${"https://github.com" + GH_USER + "/" + name}" target="_blank">${name}</a>
+          <a class="item-title" href="https://github.com{GH_USER}/${name}" target="_blank" rel="noopener">${name}</a>
           <div class="item-meta">${desc}</div>
         </div>`)
       .join("");
@@ -80,8 +82,9 @@
     async function loadOrcid() {
       const container = document.getElementById("orcid-list");
       try {
-        const api = "https://" + "pub.orcid.org/v3.0/" + ORCID_ID + "/works";
-        const res = await fetch(api, { headers: { "Accept": "application/json" } });
+        const res = await fetch(`https://orcid.org{ORCID_ID}/works`, {
+          headers: { "Accept": "application/json" }
+        });
         const data = await res.json();
         const groups = data.group || [];
         if (!groups.length) {
@@ -95,12 +98,12 @@
           const journal = w["journal-title"]?.value || w.type || "";
           const extIds = w["external-ids"]?.["external-id"] || [];
           const doiObj = extIds.find(e => e["external-id-type"] === "doi");
-          const doiUrl = doiObj ? ("https://" + "doi.org/" + doiObj["external-id-value"]) : (w.url?.value || "");
+          const doiUrl = doiObj ? `https://doi.org{doiObj["external-id-value"]}` : (w.url?.value || "");
           return `
             <div class="item">
               <span class="item-title">${title}</span>
               <div class="item-meta">${[journal, year].filter(Boolean).join(" · ")}</div>
-              ${doiUrl ? `<a href="${doiUrl}" target="_blank">View Publication / DOI →</a>` : ""}
+              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View Publication / DOI →</a>` : ""}
             </div>`;
         }).join("");
       } catch (e) {
@@ -111,8 +114,7 @@
     async function loadZenodo() {
       const container = document.getElementById("zenodo-list");
       try {
-        const api = "https://" + "zenodo.org/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20";
-        const res = await fetch(api);
+        const res = await fetch(`https://zenodo.org{ORCID_ID}%22&sort=mostrecent&size=20`);
         const data = await res.json();
         const hits = data.hits?.hits || [];
         if (!hits.length) {
@@ -128,7 +130,7 @@
             <div class="item">
               <span class="item-title">${title}</span>
               <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div>
-              ${doiUrl ? `<a href="${doiUrl}" target="_blank">View on Zenodo →</a>` : ""}
+              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View on Zenodo →</a>` : ""}
             </div>`;
         }).join("");
       } catch (e) {
