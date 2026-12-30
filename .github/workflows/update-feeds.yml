@@ -1,0 +1,57 @@
+name: Update ORCID and Zenodo Feeds
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - run: |
+          python - << 'EOF'
+          import json, requests
+
+          ORCID = "0000-0001-9812-1078"
+          out = {"orcid": [], "zenodo": []}
+
+          r1 = requests.get(f"https://orcid.org{ORCID}/works", headers={"Accept": "application/json"}, timeout=30)
+          if r1.ok:
+              for g in r1.json().get("group", []):
+                  w = g["work-summary"][0]
+                  title = w.get("title", {}).get("title", {}).get("value", "Untitled")
+                  year = (w.get("publication-date") or {}).get("year", {})
+                  year = year.get("value", "") if year else ""
+                  journal = (w.get("journal-title") or {}).get("value", "") or w.get("type", "")
+                  dois = [e["external-id-value"] for e in (w.get("external-ids") or {}).get("external-id", []) if e.get("external-id-type") == "doi"]
+                  url = f"https://doi.org{dois[0]}" if dois else (w.get("url") or {}).get("value", "")
+                  out["orcid"].append({"title": title, "meta": " · ".join(filter(None, [journal, year])), "url": url})
+
+          r2 = requests.get(f"https://zenodo.org:{ORCID}&sort=mostrecent&size=25", timeout=30)
+          if r2.ok:
+              for h in r2.json().get("hits", {}).get("hits", []):
+                  m = h.get("metadata", {})
+                  out["zenodo"].append({
+                      "title": m.get("title", "Untitled"),
+                      "meta": " · ".join(filter(None, [m.get("resource_type", {}).get("type", ""), m.get("publication_date", "")])),
+                      "url": h.get("doi_url") or h.get("links", {}).get("self_html", "")
+                  })
+
+          with open("feeds.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2)
+          EOF
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add feeds.json
+          git diff --staged --quiet || git commit -m "chore: update ORCID & Zenodo feeds"
+          git push
