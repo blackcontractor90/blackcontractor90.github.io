@@ -8,15 +8,21 @@
     :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; --badge: #eff6ff; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
     header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
     h1 { margin: 0 0 0.25rem; font-size: 2rem; }
-    .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.75rem; }
+    .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.6rem; }
     .contact-bar { font-size: 0.92rem; color: var(--muted); margin-bottom: 1rem; }
+    .btn-cv { display: inline-block; background: var(--accent); color: #ffffff; padding: 0.55rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    .btn-cv:hover { background: #1e40af; }
     .links a { display: inline-block; margin-right: 1.1rem; margin-bottom: 0.4rem; color: var(--accent); text-decoration: none; font-weight: 500; }
     .links a:hover { text-decoration: underline; }
     h2 { font-size: 1.3rem; margin-top: 2.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
     .item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; }
-    .item-title { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+    .item-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .item-title { font-weight: 600; display: block; margin-bottom: 0.2rem; }
+    .item-date { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
     .item-meta { font-size: 0.9rem; color: var(--muted); }
+    .item-desc { font-size: 0.93rem; margin-top: 0.4rem; margin-bottom: 0; }
     .item a { color: var(--accent); text-decoration: none; font-size: 0.9rem; margin-right: 0.9rem; }
     .item a:hover { text-decoration: underline; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
@@ -26,9 +32,14 @@
 </head>
 <body>
   <header>
-    <h1>Dr. Farid Morsidi</h1>
-    <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
-    <div class="contact-bar">Sibu, Sarawak, Malaysia · farid.mors90@gmail.com</div>
+    <div class="header-top">
+      <div>
+        <h1>Dr. Farid Morsidi</h1>
+        <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
+        <div class="contact-bar">Sibu, Sarawak, Malaysia · farid.mors90@gmail.com</div>
+      </div>
+      <a class="btn-cv" href="Farid_Morsidi_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
+    </div>
     <div class="links" id="profile-links"></div>
   </header>
 
@@ -45,6 +56,11 @@
       <span class="tag">GA · DE · ACO · PSO · LNS · Tabu Search</span>
       <span class="tag">NLP &amp; Probabilistic Classification</span>
     </div>
+  </section>
+
+  <section>
+    <h2>Research Experience</h2>
+    <div id="exp-list"></div>
   </section>
 
   <section>
@@ -71,7 +87,6 @@
     const S = "https:" + "//";
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
-
     const H_SCHOLAR = ["scholar", "google", "com"].join(".");
     const H_ORCID = ["orcid", "org"].join(".");
     const H_PUB_ORCID = ["pub", "orcid", "org"].join(".");
@@ -80,34 +95,49 @@
     const H_ZEN = ["zenodo", "org"].join(".");
     const H_DOI = ["doi", "org"].join(".");
 
-    function makeEl(tag, className, text) {
-      const el = document.createElement(tag);
-      if (className) el.className = className;
-      if (text) el.textContent = text;
-      return el;
+    function el(tag, cls, txt) {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (txt) n.textContent = txt;
+      return n;
     }
 
-    function makeLink(text, href, className) {
-      const a = makeEl("a", className, text);
+    function lnk(txt, href) {
+      const a = el("a", "", txt);
       a.href = href;
       a.target = "_blank";
       a.rel = "noopener";
       return a;
     }
 
-    const profileLinks = [
+    const nav = document.getElementById("profile-links");
+    [
       ["Google Scholar", S + H_SCHOLAR + "/citations?user=muu6XYIAAAAJ"],
       ["ORCID", S + H_ORCID + "/" + ORCID_ID],
       ["GitHub", S + H_GH + "/" + GH_USER],
       ["LinkedIn", S + H_LI + "/in/farid-morsidi-372083141"],
       ["Zenodo", S + H_ZEN + "/search?q=creators.orcid:" + ORCID_ID]
-    ];
-    const nav = document.getElementById("profile-links");
-    profileLinks.forEach(function(item) {
-      nav.appendChild(makeLink(item[0], item[1], ""));
+    ].forEach(p => nav.appendChild(lnk(p[0], p[1])));
+
+    const expList = document.getElementById("exp-list");
+    [
+      ["Graduate Research Assistant", "Mar 2019 – Feb 2020", "Faculty of Computing & Meta-Technology, UPSI · Advisor: Assoc. Prof. Dr. Wang Shir Li", "Heuristic Self-Operated Mechanism for Optimising Disaster Relief Logistic Scheduling: Designed a Java-based backend using an improved genetic algorithm variant on the MDVRP with Sarawak flood-location instances."],
+      ["Research Assistant", "Jul 2018 – Feb 2019", "Computing Department, University of Nottingham Malaysia · Advisors: Dr. Wang Shir Li, Dr. Neoh Siew Chin, Dr. Bahbibi Rahmatullah", "Gene Discriminant Algorithm for Cancer Classification based on DNA Microarray: Formulated a swarm-intelligence framework and developed a CNN-based prototype for gene-level cancer cell classification (Python, Java)."],
+      ["Graduate Research Assistant", "May 2015 – Nov 2016", "Faculty of Art, Computing & Creative Industry, UPSI · Advisors: Dr. Suliana Sulaiman, Dr. Sulaiman Sarkawi, Pn. Rohaizah Abdul Wahid", "Named Entity Recognition for Malay Proper Nouns: Developed classification techniques using newspaper gold data and built a web portal for live-feed Malay NER (Python, Java)."],
+      ["Research Assistant", "Nov 2014 – Mar 2015", "Faculty of Art, Computing & Creative Industry, UPSI · Advisor: Dr. Azniah Ismail", "Harvesting the Web — Building Bilingual Comparable Text Corpora: Developed a PHP/jQuery web application to vectorise and evaluate Malay–English bilingual text corpora from news articles."]
+    ].forEach(e => {
+      const c = el("div", "item");
+      const h = el("div", "item-header");
+      h.appendChild(el("span", "item-title", e[0]));
+      h.appendChild(el("span", "item-date", e[1]));
+      c.appendChild(h);
+      c.appendChild(el("div", "item-meta", e[2]));
+      c.appendChild(el("p", "item-desc", e[3]));
+      expList.appendChild(c);
     });
 
-    const repoData = [
+    const repoGrid = document.getElementById("repo-grid");
+    [
       ["MDVRP-TW-hybridmemetic", "Java / JavaFX · Adaptive hybrid memetic solver for MDVRPTW with LNS repair & relocation local search (AMS 2026).", "10.5281/zenodo.22911377"],
       ["MDVRP-TW-DE", "Java · Differential Evolution solver for MDVRPTW with LNS, Tabu memory & adaptive penalty (MJSAT).", "10.5281/zenodo.22973094"],
       ["MDVRP-TW-ACO", "Java / JavaFX · Ant Colony Optimization solver with hybrid local search & diversity monitoring (AMCI).", "10.5281/zenodo.23076358"],
@@ -116,81 +146,67 @@
       ["rainfallPredictionONNX", "Java / ONNX · JavaFX LSTM-based rainfall forecasting application (JAEDS 2025).", "10.5281/zenodo.22911984"],
       ["LSTMmodelgenerator", "Python · Regression training pipeline on CSV datasets with ONNX export.", "10.5281/zenodo.22911518"],
       ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Two-stage GATv2 graph encoder & weighted-polling classifier.", ""]
-    ];
-    const repoGrid = document.getElementById("repo-grid");
-    repoData.forEach(function(r) {
-      const card = makeEl("div", "item");
-      card.appendChild(makeEl("span", "item-title", r[0]));
-      const meta = makeEl("div", "item-meta", r[1]);
-      meta.style.marginBottom = "0.4rem";
-      card.appendChild(meta);
-      card.appendChild(makeLink("GitHub Repo →", S + H_GH + "/" + GH_USER + "/" + r[0], ""));
-      if (r[2]) {
-        card.appendChild(makeLink("Zenodo DOI →", S + H_DOI + "/" + r[2], ""));
-      }
-      repoGrid.appendChild(card);
+    ].forEach(r => {
+      const c = el("div", "item");
+      c.appendChild(el("span", "item-title", r[0]));
+      const m = el("div", "item-meta", r[1]);
+      m.style.marginBottom = "0.4rem";
+      c.appendChild(m);
+      c.appendChild(lnk("GitHub Repo →", S + H_GH + "/" + GH_USER + "/" + r[0]));
+      if (r[2]) c.appendChild(lnk("Zenodo DOI →", S + H_DOI + "/" + r[2]));
+      repoGrid.appendChild(c);
     });
 
-    const selectedPubs = [
-      ["Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., & Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.", "Information Sciences, 514, 203–233 · Scopus Q1 / WoS SCIE", "10.1016/j.ins.2019.11.046"],
-      ["Morsidi, F. (2026). Hybrid machine learning merging KNN and Naïve Bayes weighted polling for dry beans multiclass classification.", "ASM Science Journal, 21(2), 1–18 · Scopus", "10.32802/asmscj.2026.66"],
-      ["Morsidi, F. (2026). Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search.", "JTEC, 18(1), 35–44 · Scopus / WoS ESCI", "10.54554/jtec.2026.18.01.005"],
-      ["Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.", "Applications of Modelling and Simulation, 10, 50–63 · Scopus", ""],
-      ["Morsidi, F., & Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.", "APJITM, 12(2), 240–257 · Scopus", "10.17576/apjitm-2023-1202-05"]
-    ];
     const pubList = document.getElementById("selected-pubs");
-    selectedPubs.forEach(function(p) {
-      const card = makeEl("div", "item");
-      card.appendChild(makeEl("span", "item-title", p[0]));
-      card.appendChild(makeEl("div", "item-meta", p[1]));
-      if (p[2]) {
-        card.appendChild(makeLink("View Paper (DOI) →", S + H_DOI + "/" + p[2], ""));
-      }
-      pubList.appendChild(card);
-    });
-
-    async function loadOrcid() {
-      const container = document.getElementById("orcid-list");
-      try {
-        const res = await fetch(S + H_PUB_ORCID + "/v3.0/" + ORCID_ID + "/works", {
-          headers: { "Accept": "application/json" }
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const groups = data.group || [];
-        container.innerHTML = "";
-        if (!groups.length) {
-          container.appendChild(makeEl("p", "item-meta", "No public works found on ORCID yet."));
-          return;
-        }
-        groups.forEach(function(g) {
-          const w = g["work-summary"][0];
-          const title = (w.title && w.title.title && w.title.title.value) || "Untitled Work";
-          const year = (w["publication-date"] && w["publication-date"].year && w["publication-date"].year.value) || "";
-          const journal = (w["journal-title"] && w["journal-title"].value) || w.type || "";
-          const extIds = (w["external-ids"] && w["external-ids"]["external-id"]) || [];
-          const doiObj = extIds.find(function(e) { return e["external-id-type"] === "doi"; });
-          const doiUrl = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : ((w.url && w.url.value) || "");
-          const card = makeEl("div", "item");
-          card.appendChild(makeEl("span", "item-title", title));
-          const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
-if (!res.ok) throw new Error("HTTP " + res.status);
+    [
+      ["Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., & Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.", "Information Sciences, 514, 203–233 · Scopus Q1 / WoS SCIE", "10.1016/j.ins.2019.11.046"],
+["Morsidi, F. (2026). Hybrid machine learning merging KNN and Naïve Bayes weighted polling for dry beans multiclass classification.", "ASM Science Journal, 21(2), 1–18 · Scopus", "10.32802/asmscj.2026.66"],
+["Morsidi, F. (2026). Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search.", "JTEC, 18(1), 35–44 · Scopus / WoS ESCI", "10.54554/jtec.2026.18.01.005"],
+["Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.", "Applications of Modelling and Simulation, 10, 50–63 · Scopus", ""],
+["Morsidi, F., & Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.", "APJITM, 12(2), 240–257 · Scopus", "10.17576/apjitm-2023-1202-05"]
+].forEach(p => {
+const c = el("div", "item");
+c.appendChild(el("span", "item-title", p[0]));
+c.appendChild(el("div", "item-meta", p[1]));
+if (p[2]) c.appendChild(lnk("View Paper (DOI) →", S + H_DOI + "/" + p[2]));
+pubList.appendChild(c);
+});
+async function loadFeeds() {
+const oBox = document.getElementById("orcid-list");
+try {
+const res = await fetch(S + H_PUB_ORCID + "/v3.0/" + ORCID_ID + "/works", { headers: { "Accept": "application/json" } });
 const data = await res.json();
-const hits = data.hits?.hits || [];
-if (!hits.length) {
-container.innerHTML = "No public Zenodo records linked to this ORCID iD yet.";
-return;
+oBox.innerHTML = "";
+(data.group || []).forEach(g => {
+const w = g["work-summary"][0];
+const title = (w.title && w.title.title && w.title.title.value) || "Untitled Work";
+const year = (w["publication-date"] && w["publication-date"].year && w["publication-date"].year.value) || "";
+const journal = (w["journal-title"] && w["journal-title"].value) || w.type || "";
+const doiObj = ((w["external-ids"] && w["external-ids"]["external-id"]) || []).find(e => e["external-id-type"] === "doi");
+const url = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : ((w.url && w.url.value) || "");
+const c = el("div", "item");
+c.appendChild(el("span", "item-title", title));
+c.appendChild(el("div", "item-meta", [journal, year].filter(Boolean).join(" · ")));
+if (url) c.appendChild(lnk("View Publication / DOI →", url));
+oBox.appendChild(c);
+});
+} catch (e) { oBox.textContent = "Could not load ORCID feed."; }
+const zBox = document.getElementById("zenodo-list");
+try {
+const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
+const data = await res.json();
+zBox.innerHTML = "";
+((data.hits && data.hits.hits) || []).forEach(h => {
+const title = (h.metadata && h.metadata.title) || "Untitled Record";
+const date = (h.metadata && h.metadata.publication_date) || "";
+const type = (h.metadata && h.metadata.resource_type && h.metadata.resource_type.type) || "";
+const url = h.doi_url || (h.links && h.links.self_html) || "";
+const c = el("div", "item");
+c.appendChild(el("span", "item-title", title));
+c.appendChild(el("div", "item-meta", [type, date].filter(Boolean).join(" · ")));
+if (url) c.appendChild(lnk("View on Zenodo →", url));
+zBox.appendChild(c);
+});
+} catch (e) { zBox.textContent = "Could not load Zenodo feed."; }
 }
-container.innerHTML = hits.map(h => {
-const title = h.metadata?.title || "Untitled Record";
-const pubDate = h.metadata?.publication_date || "";
-const type = h.metadata?.resource_type?.type || "";
-const doiUrl = h.doi_url || h.links?.self_html || "";
-return <div class="item"> <span class="item-title">${title}</span> <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div> ${doiUrl ?View on Zenodo → : ""} </div>;
-}).join("");
-} catch (e) {
-container.innerHTML = <p class='item-meta'>Zenodo feed error (${e.message}). View directly on <a href="${S}${H_ZEN}/search?q=creators.orcid:${ORCID_ID}" target="_blank" rel="noopener">Zenodo</a>.</p>;
-}
-}
-loadOrcid();
-loadZenodo();
+loadFeeds();
