@@ -3,87 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dr. Farid Morsidi | AI Researcher & Data Scientist</title>
+  <title>Dr. Farid Morsidi | Ph.D. in Computer Science (AI)</title>
   <style>
-    :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
+    :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; --badge: #eff6ff; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
     header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
     h1 { margin: 0 0 0.25rem; font-size: 2rem; }
-    .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1rem; }
-    .links a { display: inline-block; margin-right: 1.1rem; color: var(--accent); text-decoration: none; font-weight: 500; }
+    .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.75rem; }
+    .contact-bar { font-size: 0.92rem; color: var(--muted); margin-bottom: 1rem; }
+    .links a { display: inline-block; margin-right: 1.1rem; margin-bottom: 0.4rem; color: var(--accent); text-decoration: none; font-weight: 500; }
     .links a:hover { text-decoration: underline; }
     h2 { font-size: 1.3rem; margin-top: 2.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
     .item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; }
     .item-title { font-weight: 600; display: block; margin-bottom: 0.25rem; }
     .item-meta { font-size: 0.9rem; color: var(--muted); }
-    .item a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    .item a { color: var(--accent); text-decoration: none; font-size: 0.9rem; margin-right: 0.9rem; }
     .item a:hover { text-decoration: underline; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.5rem; }
+    .tag { background: var(--badge); color: var(--accent); border: 1px solid #dbeafe; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.84rem; font-weight: 500; }
   </style>
 </head>
 <body>
   <header>
     <h1>Dr. Farid Morsidi</h1>
-    <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence) · Evolutionary Computation, Optimization, Deep Learning & NLP</div>
+    <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
+    <div class="contact-bar">Sibu, Sarawak, Malaysia · farid.mors90@gmail.com</div>
     <div class="links" id="profile-links"></div>
   </header>
 
   <section>
-    <h2>About</h2>
+    <h2>About &amp; Research Focus</h2>
     <p>
-      I am an AI researcher and data scientist specializing in <strong>evolutionary computation, combinatorial optimization, deep learning, and natural language processing</strong>. My work focuses on hybrid metaheuristic solvers for Multi-Depot Vehicle Routing Problems with Time Windows (MDVRPTW), graph neural networks (GATv2), ONNX-based time-series forecasting, and domain-specific NLP classification.
+      I am an AI researcher and data scientist with a <strong>Ph.D. in Computer Science (Artificial Intelligence)</strong> from Universiti Pendidikan Sultan Idris (UPSI). My work spans <strong>machine learning, metaheuristic &amp; evolutionary algorithms, vehicle routing optimisation (MDVRPTW), graph neural networks (GATv2), ONNX time-series forecasting, and natural language processing</strong>.
     </p>
+    <div class="tags">
+      <span class="tag">Python · Java · C++</span>
+      <span class="tag">PyTorch · TensorFlow · scikit-learn</span>
+      <span class="tag">GATv2Conv (GNN/GAT)</span>
+      <span class="tag">ONNX Runtime (Java/Python)</span>
+      <span class="tag">GA · DE · ACO · PSO · LNS · Tabu Search</span>
+      <span class="tag">NLP &amp; Probabilistic Classification</span>
+    </div>
   </section>
 
   <section>
-    <h2>Featured Open-Source Software</h2>
+    <h2>Featured Open-Source Repositories &amp; Zenodo DOIs</h2>
     <div class="grid" id="repo-grid"></div>
   </section>
 
   <section>
-    <h2>Publications (Auto-Synced from ORCID)</h2>
+    <h2>Selected Peer-Reviewed Publications</h2>
+    <div id="selected-pubs"></div>
+  </section>
+
+  <section>
+    <h2>Live Publication Feed (Auto-Synced from ORCID)</h2>
     <div id="orcid-list"><p class="item-meta">Loading publications from ORCID...</p></div>
   </section>
 
   <section>
-    <h2>Datasets & Software Archives (Auto-Synced from Zenodo)</h2>
+    <h2>Live Datasets &amp; Software Feed (Auto-Synced from Zenodo)</h2>
     <div id="zenodo-list"><p class="item-meta">Loading records from Zenodo...</p></div>
   </section>
 
   <script>
-    const PROTO = ["https", "://"].join("");
+    const SCHEME = "https:" + "//";
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
 
-    const links = [
-      ["ORCID", PROTO + "orcid.org/" + ORCID_ID],
-      ["GitHub", PROTO + "https://github.com" + GH_USER],
-      ["LinkedIn", PROTO + "https://linkedin.com"],
-      ["Zenodo", PROTO + "zenodo.org/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"],
-      ["ResearchGate", PROTO + "www.researchgate.net/profile/Farid-Morsidi"]
+    const profileData = [
+      ["Google Scholar", "https://google.com", "/citations?user=muu6XYIAAAAJ"],
+      ["ORCID", "orcid.org", "/" + ORCID_ID],
+      ["GitHub", "github.com", "/" + GH_USER],
+      ["LinkedIn", "https://linkedin.com", "/in/farid-morsidi-372083141"],
+      ["Zenodo", "zenodo.org", "/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"]
     ];
-    document.getElementById("profile-links").innerHTML = links
-      .map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
+    document.getElementById("profile-links").innerHTML = profileData
+      .map(([label, host, path]) => `<a href="${SCHEME}${host}${path}" target="_blank" rel="noopener">${label}</a>`)
       .join("");
 
-    const repos = [
-      ["MDVRP-TW-hybridmemetic", "Java / JavaFX · Hybrid memetic algorithm with relocation local search & LNS repair for MDVRPTW."],
-      ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Leakage-free two-stage GATv2 graph encoder & weighted-polling classifier."],
-      ["TimeSeriesForecastingONNX", "Java / ONNX · End-to-end time-series forecasting & evaluation framework."],
-      ["MDVRP-TW-ACO", "Java / JavaFX · Ant Colony Optimization solver & route visualizer for MDVRPTW."]
+    const repoData = [
+      ["MDVRP-TW-hybridmemetic", "Java / JavaFX · Adaptive hybrid memetic solver for MDVRPTW with LNS repair & relocation local search (AMS 2026).", "10.5281/zenodo.22911377"],
+      ["MDVRP-TW-DE", "Java · Differential Evolution solver for MDVRPTW with LNS, Tabu memory & adaptive penalty (MJSAT).", "10.5281/zenodo.22973094"],
+      ["MDVRP-TW-ACO", "Java / JavaFX · Ant Colony Optimization solver with hybrid local search & diversity monitoring (AMCI).", "10.5281/zenodo.23076358"],
+      ["TimeSeriesForecastingONNX", "Java / ONNX · Modular time-series forecasting framework with ONNX inference & JavaFX UI (JAEDS 2026).", "10.5281/zenodo.22911763"],
+      ["drybeanclassifier", "Java · KNN classifier with weighted, weighted-squared & class-frequency polling (ASM Science Journal).", "10.5281/zenodo.23432044"],
+      ["rainfallPredictionONNX", "Java / ONNX · JavaFX LSTM-based rainfall forecasting application (JAEDS 2025).", "10.5281/zenodo.22911984"],
+      ["LSTMmodelgenerator", "Python · Regression training pipeline on CSV datasets with ONNX export.", "10.5281/zenodo.22911518"],
+      ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Two-stage GATv2 graph encoder & weighted-polling classifier.", ""]
     ];
-    document.getElementById("repo-grid").innerHTML = repos
-      .map(([name, desc]) => `
+    document.getElementById("repo-grid").innerHTML = repoData
+      .map(([name, desc, doi]) => {
+        const ghUrl = SCHEME + "github.com" + "/" + GH_USER + "/" + name;
+        const doiLink = doi ? `<a href="${SCHEME}${"doi.org"}/${doi}" target="_blank" rel="noopener">Zenodo DOI →</a>` : "";
+        return `
+          <div class="item">
+            <span class="item-title">${name}</span>
+            <div class="item-meta" style="margin-bottom:0.4rem;">${desc}</div>
+            <a href="${ghUrl}" target="_blank" rel="noopener">GitHub Repo →</a>
+            ${doiLink}
+          </div>`;
+      })
+      .join("");
+
+    const selectedPubs = [
+      ["Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., & Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.", "Information Sciences, 514, 203–233 · Scopus Q1 / WoS SCIE", "10.1016/j.ins.2019.11.046"],
+      ["Morsidi, F. (2026). Hybrid machine learning merging KNN and Naïve Bayes weighted polling for dry beans multiclass classification.", "ASM Science Journal, 21(2), 1–18 · Scopus", "10.32802/asmscj.2026.66"],
+      ["Morsidi, F. (2026). Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search.", "JTEC, 18(1), 35–44 · Scopus / WoS ESCI", "10.54554/jtec.2026.18.01.005"],
+      ["Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.", "Applications of Modelling and Simulation, 10, 50–63 · Scopus", ""],
+      ["Morsidi, F., & Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.", "APJITM, 12(2), 240–257 · Scopus", "10.17576/apjitm-2023-1202-05"]
+    ];
+    document.getElementById("selected-pubs").innerHTML = selectedPubs
+      .map(([title, venue, doi]) => `
         <div class="item">
-          <a class="item-title" href="${PROTO}https://github.com{GH_USER}/${name}" target="_blank" rel="noopener">${name}</a>
-          <div class="item-meta">${desc}</div>
+          <span class="item-title">${title}</span>
+          <div class="item-meta">${venue}</div>
+          ${doi ? `<a href="${SCHEME}${"doi.org"}/${doi}" target="_blank" rel="noopener">View Paper (DOI) →</a>` : ""}
         </div>`)
       .join("");
 
     async function loadOrcid() {
       const container = document.getElementById("orcid-list");
       try {
-        const res = await fetch(PROTO + "pub.orcid.org/v3.0/" + ORCID_ID + "/works", {
+        const res = await fetch(SCHEME + "pub.orcid.org" + "/v3.0/" + ORCID_ID + "/works", {
           headers: { "Accept": "application/json" }
         });
         const data = await res.json();
@@ -99,7 +142,7 @@
           const journal = w["journal-title"]?.value || w.type || "";
           const extIds = w["external-ids"]?.["external-id"] || [];
           const doiObj = extIds.find(e => e["external-id-type"] === "doi");
-          const doiUrl = doiObj ? (PROTO + "doi.org/" + doiObj["external-id-value"]) : (w.url?.value || "");
+          const doiUrl = doiObj ? (SCHEME + "doi.org" + "/" + doiObj["external-id-value"]) : (w.url?.value || "");
           return `
             <div class="item">
               <span class="item-title">${title}</span>
@@ -115,7 +158,7 @@
     async function loadZenodo() {
       const container = document.getElementById("zenodo-list");
       try {
-        const res = await fetch(PROTO + "zenodo.org/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20");
+        const res = await fetch(SCHEME + "zenodo.org" + "/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20");
         const data = await res.json();
         const hits = data.hits?.hits || [];
         if (!hits.length) {
@@ -123,24 +166,3 @@
           return;
         }
         container.innerHTML = hits.map(h => {
-          const title = h.metadata?.title || "Untitled Record";
-          const pubDate = h.metadata?.publication_date || "";
-          const type = h.metadata?.resource_type?.type || "";
-          const doiUrl = h.links?.doi || h.links?.self_html || "";
-          return `
-            <div class="item">
-              <span class="item-title">${title}</span>
-              <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div>
-              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View on Zenodo →</a>` : ""}
-            </div>`;
-        }).join("");
-      } catch (e) {
-        container.innerHTML = "<p class='item-meta'>Could not load Zenodo feed right now.</p>";
-      }
-    }
-
-    loadOrcid();
-    loadZenodo();
-  </script>
-</body>
-</html>
