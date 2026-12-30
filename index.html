@@ -51,15 +51,16 @@
   </section>
 
   <script>
+    const PROTO = ["https", "://"].join("");
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
 
     const links = [
-      ["ORCID", `https://orcid.org{ORCID_ID}`],
-      ["GitHub", `https://github.com{GH_USER}`],
-      ["LinkedIn", "https://linkedin.com"],
-      ["Zenodo", `https://zenodo.org{ORCID_ID}%22`],
-      ["ResearchGate", "https://researchgate.net"]
+      ["ORCID", PROTO + "orcid.org/" + ORCID_ID],
+      ["GitHub", PROTO + "https://github.com" + GH_USER],
+      ["LinkedIn", PROTO + "https://linkedin.com"],
+      ["Zenodo", PROTO + "zenodo.org/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"],
+      ["ResearchGate", PROTO + "www.researchgate.net/profile/Farid-Morsidi"]
     ];
     document.getElementById("profile-links").innerHTML = links
       .map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
@@ -74,7 +75,7 @@
     document.getElementById("repo-grid").innerHTML = repos
       .map(([name, desc]) => `
         <div class="item">
-          <a class="item-title" href="https://github.com{GH_USER}/${name}" target="_blank" rel="noopener">${name}</a>
+          <a class="item-title" href="${PROTO}https://github.com{GH_USER}/${name}" target="_blank" rel="noopener">${name}</a>
           <div class="item-meta">${desc}</div>
         </div>`)
       .join("");
@@ -82,7 +83,7 @@
     async function loadOrcid() {
       const container = document.getElementById("orcid-list");
       try {
-        const res = await fetch(`https://orcid.org{ORCID_ID}/works`, {
+        const res = await fetch(PROTO + "pub.orcid.org/v3.0/" + ORCID_ID + "/works", {
           headers: { "Accept": "application/json" }
         });
         const data = await res.json();
@@ -98,7 +99,7 @@
           const journal = w["journal-title"]?.value || w.type || "";
           const extIds = w["external-ids"]?.["external-id"] || [];
           const doiObj = extIds.find(e => e["external-id-type"] === "doi");
-          const doiUrl = doiObj ? `https://doi.org{doiObj["external-id-value"]}` : (w.url?.value || "");
+          const doiUrl = doiObj ? (PROTO + "doi.org/" + doiObj["external-id-value"]) : (w.url?.value || "");
           return `
             <div class="item">
               <span class="item-title">${title}</span>
@@ -114,7 +115,7 @@
     async function loadZenodo() {
       const container = document.getElementById("zenodo-list");
       try {
-        const res = await fetch(`https://zenodo.org{ORCID_ID}%22&sort=mostrecent&size=20`);
+        const res = await fetch(PROTO + "zenodo.org/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20");
         const data = await res.json();
         const hits = data.hits?.hits || [];
         if (!hits.length) {
