@@ -66,8 +66,9 @@
     <h2>Live Datasets &amp; Software Feed (Auto-Synced from Zenodo)</h2>
     <div id="zenodo-list"><p class="item-meta">Loading records from Zenodo...</p></div>
   </section>
+
   <script>
-    const S = ["https", "://"].join("");
+    const S = "https:" + "//";
     const ORCID_ID = "0000-0001-9812-1078";
     const GH_USER = "blackcontractor90";
 
@@ -79,16 +80,32 @@
     const H_ZEN = ["zenodo", "org"].join(".");
     const H_DOI = ["doi", "org"].join(".");
 
-    const profileData = [
-      ["Google Scholar", H_SCHOLAR, "/citations?user=muu6XYIAAAAJ"],
-      ["ORCID", H_ORCID, "/" + ORCID_ID],
-      ["GitHub", H_GH, "/" + GH_USER],
-      ["LinkedIn", H_LI, "/in/farid-morsidi-372083141"],
-      ["Zenodo", H_ZEN, "/search?q=creators.orcid:" + ORCID_ID]
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text) el.textContent = text;
+      return el;
+    }
+
+    function makeLink(text, href, className) {
+      const a = makeEl("a", className, text);
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      return a;
+    }
+
+    const profileLinks = [
+      ["Google Scholar", S + H_SCHOLAR + "/citations?user=muu6XYIAAAAJ"],
+      ["ORCID", S + H_ORCID + "/" + ORCID_ID],
+      ["GitHub", S + H_GH + "/" + GH_USER],
+      ["LinkedIn", S + H_LI + "/in/farid-morsidi-372083141"],
+      ["Zenodo", S + H_ZEN + "/search?q=creators.orcid:" + ORCID_ID]
     ];
-    document.getElementById("profile-links").innerHTML = profileData
-      .map(([label, host, path]) => `<a href="${S}${host}${path}" target="_blank" rel="noopener">${label}</a>`)
-      .join("");
+    const nav = document.getElementById("profile-links");
+    profileLinks.forEach(function(item) {
+      nav.appendChild(makeLink(item[0], item[1], ""));
+    });
 
     const repoData = [
       ["MDVRP-TW-hybridmemetic", "Java / JavaFX · Adaptive hybrid memetic solver for MDVRPTW with LNS repair & relocation local search (AMS 2026).", "10.5281/zenodo.22911377"],
@@ -100,19 +117,19 @@
       ["LSTMmodelgenerator", "Python · Regression training pipeline on CSV datasets with ONNX export.", "10.5281/zenodo.22911518"],
       ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Two-stage GATv2 graph encoder & weighted-polling classifier.", ""]
     ];
-    document.getElementById("repo-grid").innerHTML = repoData
-      .map(([name, desc, doi]) => {
-        const ghUrl = S + H_GH + "/" + GH_USER + "/" + name;
-        const doiLink = doi ? `<a href="${S}${H_DOI}/${doi}" target="_blank" rel="noopener">Zenodo DOI →</a>` : "";
-        return `
-          <div class="item">
-            <span class="item-title">${name}</span>
-            <div class="item-meta" style="margin-bottom:0.4rem;">${desc}</div>
-            <a href="${ghUrl}" target="_blank" rel="noopener">GitHub Repo →</a>
-            ${doiLink}
-          </div>`;
-      })
-      .join("");
+    const repoGrid = document.getElementById("repo-grid");
+    repoData.forEach(function(r) {
+      const card = makeEl("div", "item");
+      card.appendChild(makeEl("span", "item-title", r[0]));
+      const meta = makeEl("div", "item-meta", r[1]);
+      meta.style.marginBottom = "0.4rem";
+      card.appendChild(meta);
+      card.appendChild(makeLink("GitHub Repo →", S + H_GH + "/" + GH_USER + "/" + r[0], ""));
+      if (r[2]) {
+        card.appendChild(makeLink("Zenodo DOI →", S + H_DOI + "/" + r[2], ""));
+      }
+      repoGrid.appendChild(card);
+    });
 
     const selectedPubs = [
       ["Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., & Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.", "Information Sciences, 514, 203–233 · Scopus Q1 / WoS SCIE", "10.1016/j.ins.2019.11.046"],
@@ -121,14 +138,16 @@
       ["Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.", "Applications of Modelling and Simulation, 10, 50–63 · Scopus", ""],
       ["Morsidi, F., & Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.", "APJITM, 12(2), 240–257 · Scopus", "10.17576/apjitm-2023-1202-05"]
     ];
-    document.getElementById("selected-pubs").innerHTML = selectedPubs
-      .map(([title, venue, doi]) => `
-        <div class="item">
-          <span class="item-title">${title}</span>
-          <div class="item-meta">${venue}</div>
-          ${doi ? `<a href="${S}${H_DOI}/${doi}" target="_blank" rel="noopener">View Paper (DOI) →</a>` : ""}
-        </div>`)
-      .join("");
+    const pubList = document.getElementById("selected-pubs");
+    selectedPubs.forEach(function(p) {
+      const card = makeEl("div", "item");
+      card.appendChild(makeEl("span", "item-title", p[0]));
+      card.appendChild(makeEl("div", "item-meta", p[1]));
+      if (p[2]) {
+        card.appendChild(makeLink("View Paper (DOI) →", S + H_DOI + "/" + p[2], ""));
+      }
+      pubList.appendChild(card);
+    });
 
     async function loadOrcid() {
       const container = document.getElementById("orcid-list");
@@ -139,62 +158,39 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const groups = data.group || [];
+        container.innerHTML = "";
         if (!groups.length) {
-          container.innerHTML = "<p class='item-meta'>No public works found on ORCID yet (check that your ORCID works visibility is set to Everyone).</p>";
+          container.appendChild(makeEl("p", "item-meta", "No public works found on ORCID yet."));
           return;
         }
-        container.innerHTML = groups.map(g => {
+        groups.forEach(function(g) {
           const w = g["work-summary"][0];
-          const title = w.title?.title?.value || "Untitled Work";
-          const year = w["publication-date"]?.year?.value || "";
-          const journal = w["journal-title"]?.value || w.type || "";
-          const extIds = w["external-ids"]?.["external-id"] || [];
-          const doiObj = extIds.find(e => e["external-id-type"] === "doi");
-          const doiUrl = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : (w.url?.value || "");
-          return `
-            <div class="item">
-              <span class="item-title">${title}</span>
-              <div class="item-meta">${[journal, year].filter(Boolean).join(" · ")}</div>
-              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View Publication / DOI →</a>` : ""}
-            </div>`;
-        }).join("");
-      } catch (e) {
-        container.innerHTML = `<p class='item-meta'>ORCID feed error (${e.message}). View directly on <a href="${S}${H_ORCID}/${ORCID_ID}" target="_blank" rel="noopener">ORCID</a>.</p>`;
-      }
-    }
-
-    async function loadZenodo() {
-      const container = document.getElementById("zenodo-list");
-      try {
-        const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const hits = data.hits?.hits || [];
-        if (!hits.length) {
-          container.innerHTML = "<p class='item-meta'>No public Zenodo records linked to this ORCID iD yet.</p>";
-          return;
-        }
-        container.innerHTML = hits.map(h => {
-          const title = h.metadata?.title || "Untitled Record";
-          const pubDate = h.metadata?.publication_date || "";
-          const type = h.metadata?.resource_type?.type || "";
-          const doiUrl = h.doi_url || h.links?.self_html || "";
-          return `
-            <div class="item">
-              <span class="item-title">${title}</span>
-              <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div>
-              ${doiUrl ? `<a href="${doiUrl}" target="_blank" rel="noopener">View on Zenodo →</a>` : ""}
-            </div>`;
-        }).join("");
-      } catch (e) {
-        container.innerHTML = `<p class='item-meta'>Zenodo feed error (${e.message}). View directly on <a href="${S}${H_ZEN}/search?q=creators.orcid:${ORCID_ID}" target="_blank" rel="noopener">Zenodo</a>.</p>`;
-      }
-    }
-
-    loadOrcid();
-    loadZenodo();
-  </script>
-</body>
-</html>
-
-  
+          const title = (w.title && w.title.title && w.title.title.value) || "Untitled Work";
+          const year = (w["publication-date"] && w["publication-date"].year && w["publication-date"].year.value) || "";
+          const journal = (w["journal-title"] && w["journal-title"].value) || w.type || "";
+          const extIds = (w["external-ids"] && w["external-ids"]["external-id"]) || [];
+          const doiObj = extIds.find(function(e) { return e["external-id-type"] === "doi"; });
+          const doiUrl = doiObj ? (S + H_DOI + "/" + doiObj["external-id-value"]) : ((w.url && w.url.value) || "");
+          const card = makeEl("div", "item");
+          card.appendChild(makeEl("span", "item-title", title));
+          const res = await fetch(S + H_ZEN + "/api/records?q=creators.orcid:" + ORCID_ID + "&sort=mostrecent&size=25");
+if (!res.ok) throw new Error("HTTP " + res.status);
+const data = await res.json();
+const hits = data.hits?.hits || [];
+if (!hits.length) {
+container.innerHTML = "No public Zenodo records linked to this ORCID iD yet.";
+return;
+}
+container.innerHTML = hits.map(h => {
+const title = h.metadata?.title || "Untitled Record";
+const pubDate = h.metadata?.publication_date || "";
+const type = h.metadata?.resource_type?.type || "";
+const doiUrl = h.doi_url || h.links?.self_html || "";
+return <div class="item"> <span class="item-title">${title}</span> <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div> ${doiUrl ?View on Zenodo → : ""} </div>;
+}).join("");
+} catch (e) {
+container.innerHTML = <p class='item-meta'>Zenodo feed error (${e.message}). View directly on <a href="${S}${H_ZEN}/search?q=creators.orcid:${ORCID_ID}" target="_blank" rel="noopener">Zenodo</a>.</p>;
+}
+}
+loadOrcid();
+loadZenodo();
