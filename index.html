@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Farid Morsidi | AI Researcher & Data Scientist</title>
+  <style>
+    :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 820px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 2rem; }
+    .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1rem; }
+    .links a { display: inline-block; margin-right: 1rem; color: var(--accent); text-decoration: none; font-weight: 500; }
+    .links a:hover { text-decoration: underline; }
+    h2 { font-size: 1.3rem; margin-top: 2.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; }
+    .item-title { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+    .item-meta { font-size: 0.9rem; color: var(--muted); }
+    .item a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dr. Farid Morsidi</h1>
+    <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence) · Evolutionary Computation, Optimization, Deep Learning & NLP</div>
+    <div class="links" id="profile-links"></div>
+  </header>
+
+  <section>
+    <h2>About</h2>
+    <p>
+      I am an AI researcher and data scientist specializing in <strong>evolutionary computation, combinatorial optimization, deep learning, and natural language processing</strong>. My work focuses on hybrid metaheuristic solvers for Multi-Depot Vehicle Routing Problems with Time Windows (MDVRPTW), graph neural networks (GATv2), ONNX-based time-series forecasting, and domain-specific NLP classification.
+    </p>
+  </section>
+
+  <section>
+    <h2>Featured Open-Source Software</h2>
+    <div class="grid" id="repo-grid"></div>
+  </section>
+
+  <section>
+    <h2>Publications (Auto-Synced from ORCID)</h2>
+    <div id="orcid-list"><p class="item-meta">Loading publications from ORCID...</p></div>
+  </section>
+
+  <section>
+    <h2>Datasets & Software Archives (Auto-Synced from Zenodo)</h2>
+    <div id="zenodo-list"><p class="item-meta">Loading records from Zenodo...</p></div>
+  </section>
+
+  <script>
+    const ORCID_ID = "0000-0001-9812-1078";
+    const GH_USER = "blackcontractor90";
+
+    const links = [
+      ["ORCID", "https://" + "orcid.org/" + ORCID_ID],
+      ["GitHub", "https://" + "https://github.com" + GH_USER],
+      ["LinkedIn", "https://" + "https://linkedin.com"],
+      ["Zenodo", "https://" + "zenodo.org/search?q=creators.orcid%3A%22" + ORCID_ID + "%22"]
+    ];
+    document.getElementById("profile-links").innerHTML = links
+      .map(([label, href]) => `<a href="${href}" target="_blank">${label}</a>`)
+      .join("");
+
+    const repos = [
+      ["MDVRP-TW-hybridmemetic", "Java / JavaFX · Hybrid memetic algorithm with relocation local search & LNS repair for MDVRPTW."],
+      ["gatv2-weighted-polling-diabetes", "Python / PyTorch · Leakage-free two-stage GATv2 graph encoder & weighted-polling classifier."],
+      ["TimeSeriesForecastingONNX", "Java / ONNX · End-to-end time-series forecasting & evaluation framework."],
+      ["MDVRP-TW-ACO", "Java / JavaFX · Ant Colony Optimization solver & route visualizer for MDVRPTW."]
+    ];
+    document.getElementById("repo-grid").innerHTML = repos
+      .map(([name, desc]) => `
+        <div class="item">
+          <a class="item-title" href="https://${"https://github.com" + GH_USER + "/" + name}" target="_blank">${name}</a>
+          <div class="item-meta">${desc}</div>
+        </div>`)
+      .join("");
+
+    async function loadOrcid() {
+      const container = document.getElementById("orcid-list");
+      try {
+        const api = "https://" + "pub.orcid.org/v3.0/" + ORCID_ID + "/works";
+        const res = await fetch(api, { headers: { "Accept": "application/json" } });
+        const data = await res.json();
+        const groups = data.group || [];
+        if (!groups.length) {
+          container.innerHTML = "<p class='item-meta'>No public works found on ORCID yet.</p>";
+          return;
+        }
+        container.innerHTML = groups.map(g => {
+          const w = g["work-summary"][0];
+          const title = w.title?.title?.value || "Untitled Work";
+          const year = w["publication-date"]?.year?.value || "";
+          const journal = w["journal-title"]?.value || w.type || "";
+          const extIds = w["external-ids"]?.["external-id"] || [];
+          const doiObj = extIds.find(e => e["external-id-type"] === "doi");
+          const doiUrl = doiObj ? ("https://" + "doi.org/" + doiObj["external-id-value"]) : (w.url?.value || "");
+          return `
+            <div class="item">
+              <span class="item-title">${title}</span>
+              <div class="item-meta">${[journal, year].filter(Boolean).join(" · ")}</div>
+              ${doiUrl ? `<a href="${doiUrl}" target="_blank">View Publication / DOI →</a>` : ""}
+            </div>`;
+        }).join("");
+      } catch (e) {
+        container.innerHTML = "<p class='item-meta'>Could not load ORCID feed right now.</p>";
+      }
+    }
+
+    async function loadZenodo() {
+      const container = document.getElementById("zenodo-list");
+      try {
+        const api = "https://" + "zenodo.org/api/records?q=creators.orcid:%22" + ORCID_ID + "%22&sort=mostrecent&size=20";
+        const res = await fetch(api);
+        const data = await res.json();
+        const hits = data.hits?.hits || [];
+        if (!hits.length) {
+          container.innerHTML = "<p class='item-meta'>No public Zenodo records found yet.</p>";
+          return;
+        }
+        container.innerHTML = hits.map(h => {
+          const title = h.metadata?.title || "Untitled Record";
+          const pubDate = h.metadata?.publication_date || "";
+          const type = h.metadata?.resource_type?.type || "";
+          const doiUrl = h.links?.doi || h.links?.self_html || "";
+          return `
+            <div class="item">
+              <span class="item-title">${title}</span>
+              <div class="item-meta">${[type, pubDate].filter(Boolean).join(" · ")}</div>
+              ${doiUrl ? `<a href="${doiUrl}" target="_blank">View on Zenodo →</a>` : ""}
+            </div>`;
+        }).join("");
+      } catch (e) {
+        container.innerHTML = "<p class='item-meta'>Could not load Zenodo feed right now.</p>";
+      }
+    }
+
+    loadOrcid();
+    loadZenodo();
+  </script>
+</body>
+</html>
