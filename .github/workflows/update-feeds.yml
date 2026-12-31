@@ -24,6 +24,7 @@ jobs:
 
           ORCID = "0000-0001-9812-1078"
           out = {"orcid": [], "zenodo": []}
+          seen_zenodo_ids = set()
 
           # 1. Fetch ORCID works
           r1 = requests.get(
@@ -50,30 +51,14 @@ jobs:
                       "url": url,
                   })
 
-          # 2. Fetch Zenodo records (try InvenioRDM ORCID identifier field first, fallback to creators.orcid)
-          zenodo_hits = []
-          for query in [
-              f"metadata.creators.person_or_org.identifiers.identifier:{ORCID}",
-              f"creators.orcid:{ORCID}",
-          ]:
-              r2 = requests.get(
-                  "https://zenodo.org/api/records",
-                  params={"q": query, "sort": "mostrecent", "size": 50},
-                  timeout=30,
-              )
-              if r2.ok:
-                  hits = r2.json().get("hits", {}).get("hits", [])
-                  if hits:
-                      zenodo_hits = hits
-                      break
-
-          # 3. Fallback: resolve any 10.5281/zenodo.* DOIs already linked on ORCID
-          seen_urls = set()
-          for h in zenodo_hits:
+          def add_zenodo_record(h):
+              rec_id = str(h.get("id", ""))
+              if rec_id and rec_id in seen_zenodo_ids:
+                  return
+              if rec_id:
+                  seen_zenodo_ids.add(rec_id)
               m = h.get("metadata", {})
               url = h.get("doi_url") or h.get("links", {}).get("self_html", "")
-              if url:
-                  seen_urls.add(url.lower())
               rtype = (m.get("resource_type") or {}).get("type", "")
               pub_date = m.get("publication_date", "")
               out["zenodo"].append({
@@ -82,22 +67,32 @@ jobs:
                   "url": url,
               })
 
+          # 2. Query Zenodo API across multiple creator/ORCID/name formats
+          queries = [
+              f'creators.orcid:"{ORCID}"',
+              f'metadata.creators.person_or_org.identifiers.identifier:"{ORCID}"',
+              'creators.name:"Morsidi, Farid"',
+              'creators.name:"Farid Morsidi"',
+          ]
+          for q in queries:
+              r2 = requests.get(
+                  "https://zenodo.org/api/records",
+                  params={"q": q, "sort": "mostrecent", "size": 50},
+                  timeout=30,
+              )
+              if r2.ok:
+                  for h in r2.json().get("hits", {}).get("hits", []):
+                      add_zenodo_record(h)
+
+          # 3. Also resolve any 10.5281/zenodo.* DOIs already present in ORCID works
           for item in out["orcid"]:
               u = item.get("url", "")
-              if "10.5281/zenodo." in u.lower() and u.lower() not in seen_urls:
-                  rec_id = u.rstrip("/").split(".")[-1]
-                  r3 = requests.get(f"https://zenodo.org/api/records/{rec_id}", timeout=20)
-                  if r3.ok:
-                      h = r3.json()
-                      m = h.get("metadata", {})
-                      rtype = (m.get("resource_type") or {}).get("type", "")
-                      pub_date = m.get("publication_date", "")
-                      out["zenodo"].append({
-                          "title": m.get("title", item["title"]),
-                          "meta": " · ".join(filter(None, [rtype, pub_date])),
-                          "url": h.get("doi_url") or u,
-                      })
-                      seen_urls.add(u.lower())
+              if "10.5281/zenodo." in u.lower():
+                  rec_id = u.rstrip("/").split("zenodo.")[-1]
+                  if rec_id not in seen_zenodo_ids:
+                      r3 = requests.get(f"https://zenodo.org/api/records/{rec_id}", timeout=20)
+                      if r3.ok:
+                          add_zenodo_record(r3.json())
 
           with open("feeds.json", "w", encoding="utf-8") as f:
               json.dump(out, f, indent=2)
