@@ -4,20 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dr. Farid Morsidi | Ph.D. in Computer Science (AI)</title>
+  <script>
+    (function() {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
   <style>
-    :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; --badge: #eff6ff; }
+    :root {
+      --bg: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --card: #f9fafb;
+      --border: #e5e7eb;
+      --badge: #eff6ff;
+      --badge-border: #dbeafe;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --card: #1e293b;
+      --border: #334155;
+      --badge: #172554;
+      --badge-border: #1e3a8a;
+      --nav-bg: rgba(15, 23, 42, 0.94);
+    }
     html { scroll-behavior: smooth; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; transition: background-color 0.2s ease, color 0.2s ease; }
     header { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
     .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     h1 { margin: 0 0 0.25rem; font-size: 2rem; }
     .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.6rem; }
     .contact-bar { font-size: 0.92rem; color: var(--muted); margin-bottom: 1rem; }
     .btn-cv { display: inline-block; background: var(--accent); color: #ffffff; padding: 0.55rem 1.1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-    .btn-cv:hover { background: #1e40af; }
+    [data-theme="dark"] .btn-cv { color: #0f172a; }
+    .btn-cv:hover { background: var(--accent-hover); }
+    .btn-theme { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.55rem 0.85rem; border-radius: 6px; font-weight: 500; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+    .btn-theme:hover { border-color: var(--accent); color: var(--accent); }
     .links a { display: inline-block; margin-right: 1.1rem; margin-bottom: 0.4rem; color: var(--accent); text-decoration: none; font-weight: 500; }
     .links a:hover { text-decoration: underline; }
-    .jump-nav { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); padding: 0.6rem 0; margin-bottom: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .jump-nav { position: sticky; top: 0; z-index: 10; background: var(--nav-bg); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); padding: 0.6rem 0; margin-bottom: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .jump-nav a { font-size: 0.86rem; font-weight: 500; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 0.25rem 0.65rem; text-decoration: none; }
     .jump-nav a:hover { border-color: var(--accent); color: var(--accent); background: var(--badge); }
     section { scroll-margin-top: 3.5rem; }
@@ -32,9 +66,13 @@
     .item a:hover { text-decoration: underline; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
     .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.5rem; }
-    .tag { background: var(--badge); color: var(--accent); border: 1px solid #dbeafe; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.84rem; font-weight: 500; }
+    .tag { background: var(--badge); color: var(--accent); border: 1px solid var(--badge-border); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.84rem; font-weight: 500; }
     .skill-group { margin-bottom: 0.65rem; font-size: 0.93rem; }
     .skill-label { font-weight: 600; color: var(--text); }
+    @media print {
+      .jump-nav, .btn-theme { display: none; }
+      body { background: #ffffff; color: #000000; padding: 0; }
+    }
   </style>
 </head>
 <body>
@@ -45,7 +83,10 @@
         <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
         <div class="contact-bar">Sibu, Sarawak, Malaysia · farid.mors90@gmail.com</div>
       </div>
-      <a class="btn-cv" href="Farid_Morsidi_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
+        <a class="btn-cv" href="Farid_Morsidi_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
+      </div>
     </div>
     <div class="links">
       <a href="https://scholar.google.com/citations?user=muu6XYIAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
@@ -266,6 +307,26 @@
   </section>
 
   <script>
+    (function() {
+      var btn = document.getElementById("theme-toggle");
+      function syncLabel() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        btn.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+      syncLabel();
+      btn.addEventListener("click", function() {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("theme", "light");
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          localStorage.setItem("theme", "dark");
+        }
+        syncLabel();
+      });
+    })();
+
     fetch("feeds.json?v=" + Date.now())
       .then(function(r) { return r.json(); })
       .then(function(data) {
