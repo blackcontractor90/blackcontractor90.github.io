@@ -131,5 +131,41 @@
       "url": "https://ejournal.upsi.edu.my/index.php/JICTIE/article/view/2596"
     }
   ],
-  "zenodo": []
+  "zenodo": [
+    {
+      "title": "blackcontractor90/MDVRP-TW-hybridmemetic: v1.0.0 \u2014 Code accompanying AMS Vol. 10 publication",
+      "meta": "software \u00b7 2026-09-23",
+      "url": "https://doi.org/10.5281/zenodo.22911377"
+    },
+    {
+      "title": "blackcontractor90/MDVRP-TW-DE: v1.0.1 \u2014 Updated README with accepted manuscript details",
+      "meta": "software \u00b7 2026-09-26",
+      "url": "https://doi.org/10.5281/zenodo.22973094"
+    },
+    {
+      "title": "blackcontractor90/MDVRP-TW-ACO: v1.0.1 \u2014 Code accompanying AMCI publication",
+      "meta": "software \u00b7 2026-10-01",
+      "url": "https://doi.org/10.5281/zenodo.23076358"
+    },
+    {
+      "title": "blackcontractor90/TimeSeriesForecastingONNX: v1.0.0 \u2014 Code accompanying JAEDS Vol. 6 publication",
+      "meta": "software \u00b7 2026-09-23",
+      "url": "https://doi.org/10.5281/zenodo.22911763"
+    },
+    {
+      "title": "blackcontractor90/drybeanclassifier: v1.0.1 \u2014 Code accompanying ASM submission",
+      "meta": "software \u00b7 2026-10-17",
+      "url": "https://doi.org/10.5281/zenodo.23432044"
+    },
+    {
+      "title": "blackcontractor90/rainfallPredictionONNX: v1.0.0 \u2014 Code accompanying JAEDS Vol. 5 publication",
+      "meta": "software \u00b7 2026-09-23",
+      "url": "https://doi.org/10.5281/zenodo.22911984"
+    },
+    {
+      "title": "blackcontractor90/LSTMmodelgenerator: v1.0.0 \u2014 Code accompanying JAEDS Vol. 5 publication",
+      "meta": "software \u00b7 2026-09-23",
+      "url": "https://doi.org/10.5281/zenodo.22911518"
+    }
+  ]
 }
