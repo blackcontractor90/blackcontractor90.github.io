@@ -1,0 +1,131 @@
+name: Update ORCID and Zenodo Feeds
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - run: |
+          python - << 'EOF'
+          import json
+          import requests
+
+          ORCID = "0000-0001-9812-1078"
+          HEADERS = {
+              "Accept": "application/json",
+              "User-Agent": "blackcontractor90-github-io-sync/1.0 (mailto:farid.mors90@gmail.com)"
+          }
+          out = {"orcid": [], "zenodo": []}
+          seen_zenodo_ids = set()
+
+          # 1. Fetch ORCID works
+          r1 = requests.get(
+              f"https://pub.orcid.org/v3.0/{ORCID}/works",
+              headers=HEADERS,
+              timeout=30,
+          )
+          if r1.ok:
+              for g in r1.json().get("group", []):
+                  w = g["work-summary"][0]
+                  title = w.get("title", {}).get("title", {}).get("value", "Untitled")
+                  year_obj = (w.get("publication-date") or {}).get("year")
+                  year = year_obj.get("value", "") if year_obj else ""
+                  journal = (w.get("journal-title") or {}).get("value", "") or w.get("type", "")
+                  dois = [
+                      e["external-id-value"]
+                      for e in (w.get("external-ids") or {}).get("external-id", [])
+                      if e.get("external-id-type") == "doi"
+                  ]
+                  url = f"https://doi.org/{dois[0]}" if dois else (w.get("url") or {}).get("value", "")
+                  out["orcid"].append({
+                      "title": title,
+                      "meta": " · ".join(filter(None, [journal, year])),
+                      "url": url,
+                  })
+
+          def add_zenodo_record(h):
+              rec_id = str(h.get("id", ""))
+              if rec_id and rec_id in seen_zenodo_ids:
+                  return
+              if rec_id:
+                  seen_zenodo_ids.add(rec_id)
+              m = h.get("metadata", {})
+              url = h.get("doi_url") or h.get("links", {}).get("self_html", "")
+              rtype = (m.get("resource_type") or {}).get("type", "")
+              pub_date = m.get("publication_date", "")
+              out["zenodo"].append({
+                  "title": m.get("title", "Untitled"),
+                  "meta": " · ".join(filter(None, [rtype, pub_date])),
+                  "url": url,
+              })
+
+          # 2. Query Zenodo API with User-Agent header (prevents 403/429 blocks on GitHub Actions IPs)
+          queries = [
+              f'creators.orcid:"{ORCID}"',
+              f'metadata.creators.person_or_org.identifiers.identifier:"{ORCID}"',
+              'creators.name:"Morsidi, Farid"',
+              'creators.name:"Farid Morsidi"',
+          ]
+          for q in queries:
+              r2 = requests.get(
+                  "https://zenodo.org/api/records",
+                  params={"q": q, "sort": "mostrecent", "size": 50},
+                  headers=HEADERS,
+                  timeout=30,
+              )
+              print("Query:", q, "Status:", r2.status_code)
+              if r2.ok:
+                  hits = r2.json().get("hits", {}).get("hits", [])
+                  print("Hits:", len(hits))
+                  for h in hits:
+                      add_zenodo_record(h)
+
+          # 3. Direct lookup of your known Zenodo record IDs + any ORCID Zenodo DOIs
+          known_ids = [
+              "22911377",
+              "22973094",
+              "23076358",
+              "22911763",
+              "23432044",
+              "22911984",
+              "22911518",
+          ]
+          for item in out["orcid"]:
+              u = item.get("url", "")
+              if "10.5281/zenodo." in u.lower():
+                  rid = u.rstrip("/").split("zenodo.")[-1]
+                  if rid not in known_ids:
+                      known_ids.append(rid)
+
+          for rec_id in known_ids:
+              if rec_id not in seen_zenodo_ids:
+                  r3 = requests.get(
+                      f"https://zenodo.org/api/records/{rec_id}",
+                      headers=HEADERS,
+                      timeout=20,
+                  )
+                  print("Direct ID:", rec_id, "Status:", r3.status_code)
+                  if r3.ok:
+                      add_zenodo_record(r3.json())
+
+          with open("feeds.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, indent=2)
+          EOF
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feeds.json
+          git diff --staged --quiet || git commit -m "chore: update ORCID & Zenodo feeds"
+          git push
