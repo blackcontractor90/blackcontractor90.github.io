@@ -6,8 +6,9 @@
   <title>Dr. Farid Morsidi | Ph.D. in Computer Science (AI)</title>
   <style>
     :root { --bg: #ffffff; --text: #1f2937; --muted: #6b7280; --accent: #1d4ed8; --card: #f9fafb; --border: #e5e7eb; --badge: #eff6ff; }
+    html { scroll-behavior: smooth; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem; line-height: 1.65; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
     .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
     h1 { margin: 0 0 0.25rem; font-size: 2rem; }
     .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.6rem; }
@@ -16,6 +17,10 @@
     .btn-cv:hover { background: #1e40af; }
     .links a { display: inline-block; margin-right: 1.1rem; margin-bottom: 0.4rem; color: var(--accent); text-decoration: none; font-weight: 500; }
     .links a:hover { text-decoration: underline; }
+    .jump-nav { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); padding: 0.6rem 0; margin-bottom: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .jump-nav a { font-size: 0.86rem; font-weight: 500; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 0.25rem 0.65rem; text-decoration: none; }
+    .jump-nav a:hover { border-color: var(--accent); color: var(--accent); background: var(--badge); }
+    section { scroll-margin-top: 3.5rem; }
     h2 { font-size: 1.3rem; margin-top: 2.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
     .item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 0.85rem; }
     .item-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
@@ -28,6 +33,8 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
     .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.5rem; }
     .tag { background: var(--badge); color: var(--accent); border: 1px solid #dbeafe; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.84rem; font-weight: 500; }
+    .skill-group { margin-bottom: 0.65rem; font-size: 0.93rem; }
+    .skill-label { font-weight: 600; color: var(--text); }
   </style>
 </head>
 <body>
@@ -49,22 +56,51 @@
     </div>
   </header>
 
-  <section>
+  <nav class="jump-nav" aria-label="Section navigation">
+    <a href="#about">About</a>
+    <a href="#education">Education</a>
+    <a href="#experience">Experience</a>
+    <a href="#service">Service &amp; Awards</a>
+    <a href="#skills">Skills</a>
+    <a href="#code">Code &amp; DOIs</a>
+    <a href="#publications">Publications</a>
+    <a href="#live-feeds">ORCID &amp; Zenodo Feeds</a>
+  </nav>
+
+  <section id="about">
     <h2>About &amp; Research Focus</h2>
     <p>
       I am an AI researcher and data scientist with a <strong>Ph.D. in Computer Science (Artificial Intelligence)</strong> from Universiti Pendidikan Sultan Idris (UPSI). My work spans <strong>machine learning, metaheuristic &amp; evolutionary algorithms, vehicle routing optimisation (MDVRPTW), graph neural networks (GATv2), ONNX time-series forecasting, and natural language processing</strong>.
     </p>
     <div class="tags">
-      <span class="tag">Python · Java · C++</span>
-      <span class="tag">PyTorch · TensorFlow · scikit-learn</span>
-      <span class="tag">GATv2Conv (GNN/GAT)</span>
-      <span class="tag">ONNX Runtime (Java/Python)</span>
-      <span class="tag">GA · DE · ACO · PSO · LNS · Tabu Search</span>
-      <span class="tag">NLP &amp; Probabilistic Classification</span>
+      <span class="tag">Machine Learning</span>
+      <span class="tag">Metaheuristic Algorithms</span>
+      <span class="tag">Vehicle Routing (MDVRPTW)</span>
+      <span class="tag">Combinatorial Optimisation</span>
+      <span class="tag">Graph Neural Networks</span>
+      <span class="tag">Natural Language Processing</span>
+      <span class="tag">Probabilistic Classification</span>
+      <span class="tag">Data Mining &amp; Clustering</span>
     </div>
   </section>
 
-  <section>
+  <section id="education">
+    <h2>Education</h2>
+    <div class="item">
+      <div class="item-header"><span class="item-title">Ph.D. in Computer Science (Artificial Intelligence)</span><span class="item-date">2025</span></div>
+      <div class="item-meta">Universiti Pendidikan Sultan Idris (UPSI)</div>
+    </div>
+    <div class="item">
+      <div class="item-header"><span class="item-title">M.S. in Information Systems</span><span class="item-date">2018</span></div>
+      <div class="item-meta">Universiti Pendidikan Sultan Idris (UPSI)</div>
+    </div>
+    <div class="item">
+      <div class="item-header"><span class="item-title">B.Ed. in Information Technology</span><span class="item-date">2014</span></div>
+      <div class="item-meta">Universiti Pendidikan Sultan Idris (UPSI)</div>
+    </div>
+  </section>
+
+  <section id="experience">
     <h2>Research Experience</h2>
     <div class="item">
       <div class="item-header"><span class="item-title">Graduate Research Assistant</span><span class="item-date">Mar 2019 – Feb 2020</span></div>
@@ -88,7 +124,41 @@
     </div>
   </section>
 
-  <section>
+  <section id="service">
+    <h2>Professional Service, Fellowships &amp; Registration</h2>
+    <div class="item">
+      <div class="item-header"><span class="item-title">Manuscript Reviewer — Applications of Modelling and Simulation [Scopus]</span><span class="item-date">2025 – 2026</span></div>
+      <div class="item-meta">Peer review of submitted manuscripts in combinatorial optimisation and metaheuristic algorithms.</div>
+    </div>
+    <div class="item">
+      <div class="item-header"><span class="item-title">Academic Consultant — PhD by Proofreading Sdn. Bhd.</span><span class="item-date">2022 – 2024</span></div>
+      <div class="item-meta">Consultation, proofreading, and structural feedback for undergraduate and postgraduate theses in Computer Science and AI.</div>
+    </div>
+    <div class="grid">
+      <div class="item">
+        <div class="item-header"><span class="item-title">Graduate Technologist (ICT)</span><span class="item-date">2026</span></div>
+        <div class="item-meta">Malaysia Board of Technologists (MBOT) · Reg. No. GT26121115</div>
+      </div>
+      <div class="item">
+        <div class="item-header"><span class="item-title">Yayasan Sarawak Tun Taib Scholarship</span><span class="item-date">2021 – 2023</span></div>
+        <div class="item-meta">Fellowships &amp; Honours</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Technical Skills &amp; Languages</h2>
+    <div class="item">
+      <div class="skill-group"><span class="skill-label">Programming Languages:</span> Python, Java, C++, PHP, JavaScript, HTML5, CSS3</div>
+      <div class="skill-group"><span class="skill-label">ML &amp; Deep Learning:</span> scikit-learn, PyTorch, TensorFlow (Keras API), KNN, Naïve Bayes, SVM, CNN, GATv2Conv (GNN/GAT)</div>
+      <div class="skill-group"><span class="skill-label">Data &amp; Analytics:</span> Pandas, NumPy, Matplotlib, Seaborn, Jupyter Notebook, Word2Vec, NLP pipelines</div>
+      <div class="skill-group"><span class="skill-label">Optimisation (Custom-Built):</span> GA, DE, ACO, PSO, ABC, Simulated Annealing, Tabu Search, Hill Climbing, Java MDVRPTW solver + JavaFX</div>
+      <div class="skill-group"><span class="skill-label">Dev Tools &amp; Deployment:</span> ONNX Runtime (Java), Eclipse, Android Studio, Git/GitHub, Google Colab, Jupyter</div>
+      <div class="skill-group" style="margin-bottom:0;"><span class="skill-label">Languages:</span> English (Proficient), Malay (Native), Mandarin (Fluent), Cantonese (Fluent), Iban (Conversational)</div>
+    </div>
+  </section>
+
+  <section id="code">
     <h2>Featured Open-Source Repositories &amp; Zenodo DOIs</h2>
     <div class="grid">
       <div class="item">
@@ -141,7 +211,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="publications">
     <h2>Selected Peer-Reviewed Publications</h2>
     <div class="item">
       <span class="item-title">Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., &amp; Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.</span>
@@ -170,6 +240,22 @@
   </section>
 
   <section>
+    <h2>Manuscripts Under Peer Review</h2>
+    <div class="item">
+      <span class="item-title">Morsidi, F. (2026). Simulating terrain-induced energy asymmetry in EV/UAV logistics routing: A physics-based modelling framework.</span>
+      <div class="item-meta">Submitted to Applications of Modelling and Simulation (AMS) · Under Review</div>
+    </div>
+    <div class="item">
+      <span class="item-title">Morsidi, F. (2026). Does graph attention improve weighted-polling classification on the Pima Indians Diabetes Dataset? A nested cross-validation comparison with standard models.</span>
+      <div class="item-meta">Submitted to Bulletin of the National Research Centre · Revision submitted, final approval pending</div>
+    </div>
+    <div class="item">
+      <span class="item-title">Morsidi, F. (2026). Hybrid GATv2 and weighted-polling KNN/Naïve Bayes classification for multiclass dry bean variety identification.</span>
+      <div class="item-meta">Submitted to IJSECS · Under Review</div>
+    </div>
+  </section>
+
+  <section id="live-feeds">
     <h2>Live Publication Feed (Auto-Synced from ORCID)</h2>
     <div id="orcid-list"><p class="item-meta">Loading publications...</p></div>
   </section>
