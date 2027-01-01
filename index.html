@@ -138,6 +138,10 @@
       .jump-nav, .btn-theme, .back-to-top { display: none; }
       body { background: #ffffff; color: #000000; padding: 0; }
     }
+    [data-theme="dark"] #gc-widget iframe {
+      filter: invert(0.88) hue-rotate(180deg);
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
@@ -375,10 +379,11 @@
       <p class="item-meta">Loading records from <a href="https://zenodo.org" target="_blank" rel="noopener">Zenodo</a>...</p>
     </div>
   </section>
-  <footer style="margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+  <footer style="margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
     <span>© 2027 Dr. Farid Morsidi</span>
-    <span id="gc-views"></span>
+    <div id="gc-widget"></div>
   </footer>
+
 
   <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">&#8593;</button>
 
@@ -462,13 +467,17 @@
         async src="//gc.zgo.at/count.js"></script>
   <script>
     (function() {
-      var host = "blackreaper90" + ".goatcounter" + ".com";
-      fetch("https://" + host + "/counter/TOTAL.json")
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          document.getElementById("gc-views").textContent = "Profile views: " + data.count;
-        })
-        .catch(function() {});
+      var check = setInterval(function() {
+        if (window.goatcounter && window.goatcounter.visit_count) {
+          clearInterval(check);
+          window.goatcounter.visit_count({
+            append: "#gc-widget",
+            path: "TOTAL",
+            no_branding: true,
+            attr: { width: "160", height: "45" }
+          });
+        }
+      }, 100);
     })();
   </script>
 </body>
