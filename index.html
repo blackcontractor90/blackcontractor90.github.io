@@ -375,7 +375,10 @@
       <p class="item-meta">Loading records from <a href="https://zenodo.org" target="_blank" rel="noopener">Zenodo</a>...</p>
     </div>
   </section>
-
+  <footer style="margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+    <span>© 2027 Dr. Farid Morsidi</span>
+    <span id="gc-views"></span>
+  </footer>
 
   <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">&#8593;</button>
 
@@ -457,6 +460,16 @@
   </script>
 <script data-goatcounter="https://blackreaper90.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
-
+  <script>
+    (function() {
+      var host = "blackreaper90" + ".goatcounter" + ".com";
+      fetch("https://" + host + "/counter/TOTAL.json")
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          document.getElementById("gc-views").textContent = "Profile views: " + data.count;
+        })
+        .catch(function() {});
+    })();
+  </script>
 </body>
 </html>
