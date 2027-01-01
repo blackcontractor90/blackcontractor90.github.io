@@ -467,17 +467,19 @@
         async src="//gc.zgo.at/count.js"></script>
   <script>
     (function() {
-      var check = setInterval(function() {
-        if (window.goatcounter && window.goatcounter.visit_count) {
-          clearInterval(check);
-          window.goatcounter.visit_count({
-            append: "#gc-widget",
-            path: "TOTAL",
-            no_branding: true,
-            attr: { width: "160", height: "45" }
-          });
-        }
-      }, 100);
+      var box = document.getElementById("gc-widget");
+      if (!box) return;
+      var host = "blackreaper90" + ".goatcounter" + ".com";
+      fetch("https://" + host + "/counter/TOTAL.json")
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          box.innerHTML =
+            '<span style="display:inline-flex;align-items:center;gap:0.4rem;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.25rem 0.65rem;font-size:0.82rem;color:var(--muted);font-weight:500;">' +
+            '<span>Views:</span>' +
+            '<strong style="color:var(--text);">' + data.count + '</strong>' +
+            '</span>';
+        })
+        .catch(function() {});
     })();
   </script>
 <script>
