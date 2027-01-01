@@ -150,8 +150,8 @@
       <div>
         <h1>Dr. Farid Morsidi</h1>
         <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
-        <div class="contact-bar">Sibu, Sarawak, Malaysia · farid.mors90@gmail.com</div>
-      </div>
+        <div class="contact-bar">Sibu, Sarawak, Malaysia · <span id="email-link">farid.mors90 [at] gmail.com</span></div>
+</div>
       <div class="header-actions">
         <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
 <a class="btn-cv" href="Farid_Morsidi_CV.pdf" data-goatcounter-click="cv-download" data-goatcounter-title="Download CV (PDF)" target="_blank" rel="noopener">Download CV (PDF)</a>
@@ -464,7 +464,7 @@
     })();
   </script>
 <script data-goatcounter="https://blackreaper90.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+        async src="https://zgo.at/count.js"></script>
   <script>
     (function() {
       var check = setInterval(function() {
@@ -480,5 +480,16 @@
       }, 100);
     })();
   </script>
+<script>
+  (function() {
+    var u = "farid.mors90";
+    var d = "gmail.com";
+    var addr = u + "@" + d;
+    var el = document.getElementById("email-link");
+    if (el) {
+      el.innerHTML = '<a href="mailto:' + addr + '" style="color: var(--accent); text-decoration: none; font-weight: 500;">' + addr + '</a>';
+    }
+  })();
+</script>
 </body>
 </html>
