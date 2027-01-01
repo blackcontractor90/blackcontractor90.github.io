@@ -12,25 +12,55 @@
   <meta property="og:description" content="Metaheuristic vehicle routing, graph neural networks and probabilistic classification. Publications, code and Zenodo DOIs." />
   <meta property="og:url" content="https://blackcontractor90.github.io/" />
   <meta name="twitter:card" content="summary" />
-  <script type="application/ld+json">
+    <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Farid Morsidi",
+    "alternateName": ["Dr. Farid Morsidi", "Farid bin Morsidi"],
     "honorificPrefix": "Dr.",
     "jobTitle": "AI Researcher",
-    "url": "https://blackcontractor90.github.io/",
-    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universiti Pendidikan Sultan Idris" },
-    "address": { "@type": "PostalAddress", "addressLocality": "Sibu", "addressRegion": "Sarawak", "addressCountry": "MY" },
+    "url": "https://github.io",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Universiti Pendidikan Sultan Idris"
+    },
+    "hasCredential": [
+      {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "degree",
+        "name": "Ph.D. in Computer Science (Artificial Intelligence)"
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "registration",
+        "name": "Graduate Technologist (MBOT: GT26121115)"
+      }
+    ],
+    "knowsAbout": [
+      "Artificial Intelligence",
+      "Metaheuristic Optimisation",
+      "Vehicle Routing Problem (MDVRPTW)",
+      "Graph Neural Networks (GATv2)",
+      "Time-Series Forecasting",
+      "Natural Language Processing"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Sibu",
+      "addressRegion": "Sarawak",
+      "addressCountry": "MY"
+    },
     "sameAs": [
-      "https://orcid.org/0000-0001-9812-1078",
-      "https://scholar.google.com/citations?user=muu6XYIAAAAJ",
+      "https://orcid.org",
+      "https://google.com",
       "https://github.com/blackcontractor90",
-      "https://www.linkedin.com/in/farid-morsidi-phd-372083141/",
-      "https://www.researchgate.net/profile/Farid-Morsidi"
+      "https://linkedin.com",
+      "https://researchgate.net"
     ]
   }
   </script>
+
   <script>
     (function() {
       var saved = localStorage.getItem("theme");
@@ -307,6 +337,7 @@
     <div class="item">
       <span class="item-title">Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.</span>
       <div class="item-meta">Applications of Modelling and Simulation, 10, 50–63 · Scopus</div>
+      <a href="https://arqiipubl.com" target="_blank" rel="noopener">View Paper →</a>
     </div>
     <div class="item">
       <span class="item-title">Morsidi, F., &amp; Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.</span>
@@ -332,14 +363,19 @@
   </section>
 
   <section id="live-feeds">
-    <h2>Live Publication Feed (Auto-Synced from ORCID)</h2>
-    <div id="orcid-list"><p class="item-meta">Loading publications...</p></div>
+    <h2>ORCID Publication Feed</h2>
+    <div id="orcid-list">
+      <p class="item-meta">Loading publications from <a href="https://orcid.org" target="_blank" rel="noopener">ORCID (0000-0001-9812-1078)</a>...</p>
+    </div>
   </section>
 
   <section>
-    <h2>Live Datasets &amp; Software Feed (Auto-Synced from Zenodo)</h2>
-    <div id="zenodo-list"><p class="item-meta">Loading records...</p></div>
+    <h2>Zenodo Datasets &amp; Software</h2>
+    <div id="zenodo-list">
+      <p class="item-meta">Loading records from <a href="https://zenodo.org" target="_blank" rel="noopener">Zenodo</a>...</p>
+    </div>
   </section>
+
 
   <button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">&#8593;</button>
 
@@ -400,8 +436,10 @@
         fill("zenodo-list", data.zenodo, "View on Zenodo →");
       })
       .catch(function() {
-        document.getElementById("orcid-list").textContent = "Could not read feeds.json.";
+        document.getElementById("orcid-list").innerHTML = "<p class='item-meta'>View full publication list on <a href='https://orcid.org' target='_blank' rel='noopener'>ORCID</a>.</p>";
+        document.getElementById("zenodo-list").innerHTML = "<p class='item-meta'>View archived releases on <a href='https://zenodo.org' target='_blank' rel='noopener'>Zenodo</a>.</p>";
       });
+
   </script>
   <script>
     (function() {
