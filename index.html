@@ -155,6 +155,8 @@
     @media (max-width: 540px) {
       .header-identity { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
     }
+    .btn-bib { background: var(--badge); color: var(--accent); border: 1px solid var(--badge-border); border-radius: 5px; padding: 0.15rem 0.55rem; font-size: 0.82rem; font-weight: 500; cursor: pointer; font-family: inherit; }
+    .btn-bib:hover { border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -337,32 +339,84 @@
     </div>
   </section>
 
-  <section id="publications">
+    <section id="publications">
     <h2>Selected Peer-Reviewed Publications</h2>
     <div class="item">
       <span class="item-title">Wang, S. L., Morsidi, F., Ng, T. F., Budiman, H., &amp; Neoh, S. C. (2019). Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE.</span>
       <div class="item-meta">Information Sciences, 514, 203–233 · Scopus Q1 / WoS SCIE</div>
-      <a href="https://doi.org/10.1016/j.ins.2019.11.046" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <a href="https://doi.org" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <button type="button" class="btn-bib" onclick="copyBib(this)">Copy BibTeX</button>
+      <pre class="bib-data" hidden>@article{wang2020insights,
+  author = {Wang, Shir Li and Morsidi, Farid and Ng, Theam Foo and Budiman, Haidi and Neoh, Siew Chin},
+  title = {Insights into control parameters and mutation strategy on self-adaptive ensemble-based DE},
+  journal = {Information Sciences},
+  volume = {514},
+  pages = {203--233},
+  year = {2020},
+  doi = {10.1016/j.ins.2019.11.046}
+}</pre>
     </div>
     <div class="item">
       <span class="item-title">Morsidi, F. (2026). Hybrid machine learning merging KNN and Naïve Bayes weighted polling for dry beans multiclass classification.</span>
       <div class="item-meta">ASM Science Journal, 21(2), 1–18 · Scopus</div>
-      <a href="https://doi.org/10.32802/asmscj.2026.66" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <a href="https://doi.org" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <button type="button" class="btn-bib" onclick="copyBib(this)">Copy BibTeX</button>
+      <pre class="bib-data" hidden>@article{morsidi2026drybeans,
+  author = {Morsidi, Farid},
+  title = {Hybrid machine learning merging KNN and Na{\"i}ve Bayes weighted polling for dry beans multiclass classification},
+  journal = {ASM Science Journal},
+  volume = {21},
+  number = {2},
+  pages = {1--18},
+  year = {2026},
+  doi = {10.32802/asmscj.2026.66}
+}</pre>
     </div>
     <div class="item">
       <span class="item-title">Morsidi, F. (2026). Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search.</span>
       <div class="item-meta">JTEC, 18(1), 35–44 · Scopus / WoS ESCI</div>
-      <a href="https://doi.org/10.54554/jtec.2026.18.01.005" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <a href="https://doi.org" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <button type="button" class="btn-bib" onclick="copyBib(this)">Copy BibTeX</button>
+      <pre class="bib-data" hidden>@article{morsidi2026tsp,
+  author = {Morsidi, Farid},
+  title = {Scalable metaheuristic optimisation of asymmetric and clustered TSP variants using iterated local search},
+  journal = {Journal of Telecommunication, Electronic and Computer Engineering (JTEC)},
+  volume = {18},
+  number = {1},
+  pages = {35--44},
+  year = {2026},
+  doi = {10.54554/jtec.2026.18.01.005}
+}</pre>
     </div>
     <div class="item">
       <span class="item-title">Morsidi, F. (2026). An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW.</span>
       <div class="item-meta">Applications of Modelling and Simulation, 10, 50–63 · Scopus</div>
       <a href="https://arqiipubl.com" target="_blank" rel="noopener">View Paper →</a>
+      <button type="button" class="btn-bib" onclick="copyBib(this)">Copy BibTeX</button>
+      <pre class="bib-data" hidden>@article{morsidi2026mdvrptw,
+  author = {Morsidi, Farid},
+  title = {An intensification-enhanced adaptive hybrid memetic algorithm for the MDVRPTW},
+  journal = {Applications of Modelling and Simulation},
+  volume = {10},
+  pages = {50--63},
+  year = {2026}
+}</pre>
     </div>
     <div class="item">
       <span class="item-title">Morsidi, F., &amp; Budiman, H. (2023). Influence of shortest route approximation on urban transportation network priorities.</span>
       <div class="item-meta">APJITM, 12(2), 240–257 · Scopus</div>
-      <a href="https://doi.org/10.17576/apjitm-2023-1202-05" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <a href="https://doi.org" target="_blank" rel="noopener">View Paper (DOI) →</a>
+      <button type="button" class="btn-bib" onclick="copyBib(this)">Copy BibTeX</button>
+      <pre class="bib-data" hidden>@article{morsidi2023shortest,
+  author = {Morsidi, Farid and Budiman, Haidi},
+  title = {Influence of shortest route approximation on urban transportation network priorities},
+  journal = {Asia-Pacific Journal of Information Technology and Multimedia},
+  volume = {12},
+  number = {2},
+  pages = {240--257},
+  year = {2023},
+  doi = {10.17576/apjitm-2023-1202-05}
+}</pre>
     </div>
   </section>
 
@@ -509,5 +563,16 @@
     }
   })();
 </script>
+  <script>
+    function copyBib(btn) {
+      var pre = btn.nextElementSibling;
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent.trim()).then(function() {
+        var orig = btn.textContent;
+        btn.textContent = "Copied ✓";
+        setTimeout(function() { btn.textContent = orig; }, 1800);
+      });
+    }
+  </script>
 </body>
 </html>
