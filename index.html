@@ -142,19 +142,35 @@
       filter: invert(0.88) hue-rotate(180deg);
       border-radius: 6px;
     }
+    .header-identity { display: flex; align-items: center; gap: 1.15rem; }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    @media (max-width: 540px) {
+      .header-identity { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="header-top">
-      <div>
-        <h1>Dr. Farid Morsidi</h1>
-        <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
-        <div class="contact-bar">Sibu, Sarawak, Malaysia · <span id="email-link">farid.mors90 [at] gmail.com</span></div>
-</div>
+      
+        <img src="profile.jpg" alt="Dr. Farid Morsidi" class="avatar" width="92" height="92" />
+        <div>
+          <h1>Dr. Farid Morsidi</h1>
+          <div class="subtitle">Ph.D. in Computer Science (Artificial Intelligence), UPSI · Graduate Technologist (MBOT: GT26121115)</div>
+          <div class="contact-bar">Sibu, Sarawak, Malaysia · <span id="email-link">farid.mors90 [at] gmail.com</span></div>
+        </div>
+      </div>
       <div class="header-actions">
         <button id="theme-toggle" class="btn-theme" type="button" aria-label="Toggle color theme">Dark Mode</button>
-<a class="btn-cv" href="Farid_Morsidi_CV.pdf" data-goatcounter-click="cv-download" data-goatcounter-title="Download CV (PDF)" target="_blank" rel="noopener">Download CV (PDF)</a>
+        <a class="btn-cv" href="Farid_Morsidi_CV.pdf" data-goatcounter-click="cv-download" data-goatcounter-title="Download CV (PDF)" target="_blank" rel="noopener">Download CV (PDF)</a>
       </div>
     </div>
     <div class="links">
